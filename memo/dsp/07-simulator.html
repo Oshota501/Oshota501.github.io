@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7. フーリエ変換シミュレーション — デジタル信号処理ノート</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+<script defer src="./sim.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="./06-filter.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./index.html">最初のページへ →</a>
+</nav>
+
+<h1>7. フーリエ変換シミュレーション</h1>
+<p>スライダーを動かして、サンプリング・DFT・窓関数・フーリエ級数の振る舞いを確かめます。式は <a href="./03-fourier.html">3章</a>・<a href="./04-dft.html">4章</a>を参照してください。</p>
+
+<h2>7.1 サンプリングと DFT</h2>
+<p>信号 $x(t)=A_1\cos(2\pi f_1t)+A_2\cos(2\pi f_2t)$ を $\fs$ でサンプリングし、$\NN$ 点の DFT を計算します。</p>
+<div class="sim">
+    <div class="ctl">
+        <label><span>$f_1$ [Hz]</span><input type="range" id="sa-f1" min="1" max="100" step="1" value="10"><output id="sa-f1v"></output></label>
+        <label><span>$A_1$</span><input type="range" id="sa-a1" min="0" max="2" step="0.1" value="1"><output id="sa-a1v"></output></label>
+        <label><span>$f_2$ [Hz]</span><input type="range" id="sa-f2" min="1" max="100" step="1" value="25"><output id="sa-f2v"></output></label>
+        <label><span>$A_2$</span><input type="range" id="sa-a2" min="0" max="2" step="0.1" value="0.5"><output id="sa-a2v"></output></label>
+        <label><span>$f_s$ [Hz]</span><input type="range" id="sa-fs" min="10" max="256" step="1" value="80"><output id="sa-fsv"></output></label>
+        <label><span>点数 $N$</span><select id="sa-N"><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></label>
+        <label><span>窓関数</span><select id="sa-win"><option value="rect">矩形(窓なし)</option><option value="hann">ハン</option><option value="hamming">ハミング</option><option value="blackman">ブラックマン</option></select></label>
+    </div>
+    <canvas id="sa-time" height="230"></canvas>
+    <canvas id="sa-spec" height="230"></canvas>
+    <div class="readout" id="sa-info"></div>
+    <p class="hint">上: 黒線が元の連続信号 $x(t)$、青い棒がサンプル $x[n]$、赤い破線が「サンプル列から復元される信号」(エイリアシングが起きると黒線と食い違う)。下: 片側振幅スペクトル。青い棒が DFT、赤い縦線が本当の周波数(破線は折り返して現れる位置)。</p>
+</div>
+<div class="box-k"><span class="t">試してみよう</span>
+<ol>
+    <li><b>エイリアシング</b>: $f_s=80$ のまま $f_2$ を $40$ より上に動かす。スペクトルの山が $f_s/2$ で折り返して戻ってくる。</li>
+    <li><b>整数周期と漏れ</b>: $f_s=80,\ N=32$ では $\Delta f=2.5\,\text{Hz}$。$f_1=10$(ビンの真上)では1本の線、$f_1=11$ にすると周囲に漏れる。</li>
+    <li><b>窓の効果</b>: 漏れている状態で窓をハンやブラックマンに変える。裾野が下がる代わりに山が太くなる。</li>
+    <li><b>分解能</b>: $f_1=10,\ f_2=12$ にして $N$ を変える。$N$ が小さいと2つの山が1つにつながる。</li>
+</ol>
+</div>
+
+<h2>7.2 DFT は「相関」を測っている</h2>
+<p>$X[k]$ の実部は「信号と $\cos(2\pi kn/N)$ を掛けて足したもの」、虚部は「$-\sin(2\pi kn/N)$ を掛けて足したもの」です。$k$ を動かして、積の和がいつ大きくなるかを見てください。</p>
+<div class="sim">
+    <div class="ctl">
+        <label><span>信号の周期数</span><input type="range" id="sc-m" min="0" max="8" step="0.5" value="3"><output id="sc-mv"></output></label>
+        <label><span>位相 [度]</span><input type="range" id="sc-ph" min="0" max="180" step="15" value="0"><output id="sc-phv"></output></label>
+        <label><span>調べる $k$</span><input type="range" id="sc-k" min="0" max="8" step="1" value="3"><output id="sc-kv"></output></label>
+    </div>
+    <canvas id="sc-canvas" height="330"></canvas>
+    <div class="readout" id="sc-info"></div>
+    <p class="hint">$N=16$。上段: 信号 $x[n]$(黒)と基底 $\cos(2\pi kn/N)$(赤)。中段: 積 $x[n]\cos(\cdot)$ — 合計が $\mathrm{Re}\,X[k]$。下段: 全 $k$ の振幅 $|X[k]|$(選択中の $k$ を塗りつぶし)。</p>
+</div>
+
+<h2>7.3 フーリエ級数による波形の合成</h2>
+<p>周期信号は、基本周波数の整数倍の正弦波(高調波)の和で書けます。高調波を増やすと元の波形に近づきますが、不連続点の近くには跳びの大きさの約 9% の行き過ぎが残ります(<span class="r">ギブス現象</span>)。FIR フィルタを矩形窓で打ち切ったときのリップルと同じ現象です。</p>
+<div class="sim">
+    <div class="ctl">
+        <label><span>波形</span><select id="sb-wave"><option value="square">矩形波</option><option value="saw">のこぎり波</option><option value="tri">三角波</option></select></label>
+        <label><span>高調波の数</span><input type="range" id="sb-K" min="1" max="60" step="1" value="5"><output id="sb-Kv"></output></label>
+    </div>
+    <canvas id="sb-canvas" height="230"></canvas>
+    <canvas id="sb-spec" height="170"></canvas>
+    <div class="readout" id="sb-info"></div>
+    <p class="hint">上: 灰色が目標の波形、青が部分和。下: 各高調波の振幅(赤)。矩形波と三角波は奇数次だけを含みます。</p>
+</div>
+
+<h2>練習問題</h2>
+<p>まず紙で計算し、シミュレータで答え合わせをしてください。</p>
+<div class="exercise" data-gen="alias"></div>
+<div class="exercise" data-gen="bin"></div>
+<div class="exercise">
+    <div class="q">7.1 で $f_s=80\,\text{Hz}$、$N=32$ とする。(a) $\Delta f$ は? (b) $f_1=10\,\text{Hz}$ の成分は何番目のビンに現れるか。(c) $f_1=11\,\text{Hz}$ のとき漏れが起きる理由を、切り出した区間に入る周期数で説明せよ。</div>
+    <div class="ans">(a) $\Delta f=80/32=2.5\,\text{Hz}$。(b) $k=10/2.5=4$。(c) 観測時間は $N/f_s=0.4$ 秒。$10\,\text{Hz}$ なら $4$ 周期ちょうど入るが、$11\,\text{Hz}$ では $4.4$ 周期となり整数でない。周期的に繰り返すと継ぎ目が不連続になり、$k=4$ と $k=5$ を中心に周囲のビンへエネルギーが漏れる。</div>
+</div>
+<div class="exercise">
+    <div class="q">矩形波(振幅 $\pm1$)のフーリエ級数は $\dfrac{4}{\pi}\left(\sin\theta+\dfrac13\sin3\theta+\dfrac15\sin5\theta+\cdots\right)$ である。第3高調波と第5高調波の振幅は基本波の何倍か。また dB ではおよそいくらか($\log_{10}3\approx0.48$、$\log_{10}5\approx0.70$)。</div>
+    <div class="ans">それぞれ $\frac13$ 倍、$\frac15$ 倍。dB では $20\log_{10}\frac13\approx-9.5\,\text{dB}$、$20\log_{10}\frac15\approx-14\,\text{dB}$。</div>
+</div>
+<div class="exercise">
+    <div class="q">7.2 で $N=16$、信号が $x[n]=\cos\left(\dfrac{2\pi\cdot3}{16}n\right)$ のとき、$X[3]$、$X[13]$、$X[5]$ の値を求めよ。</div>
+    <div class="ans">$\cos$ は $\frac12e^{j\theta}+\frac12e^{-j\theta}$ なので、$X[3]=\frac12\times16=8$、$X[13]=X[16-3]=8$、それ以外($X[5]$ など)は $0$。</div>
+</div>
+
+<nav class="pn">
+    <a href="./06-filter.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./index.html">最初のページへ →</a>
+</nav>
+</main>
+</body>
+</html>

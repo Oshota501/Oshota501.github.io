@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3. フーリエ変換とサンプリング定理 — デジタル信号処理ノート</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+<script src="https://tikzjax.com/v1/tikzjax.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="./02-convolution.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./04-dft.html">次のページへ →</a>
+</nav>
+
+<h1>3. フーリエ変換とサンプリング定理</h1>
+<p><span class="lecture">第3回</span><span class="lecture">第4回</span><span class="lecture">第5回</span> 信号を「周波数の成分表」として見る方法と、アナログ信号を数値列にしても情報が失われない条件を学びます。</p>
+
+<h2>3.1 フーリエ変換の考え方</h2>
+<p>フーリエ変換は、信号を<b>いろいろな周波数の複素指数 $e^{\jj\om n}$ の足し合わせ</b>に分解します。「$\om$ の成分がどれだけ入っているか」を調べるには、信号に $e^{-\jj\om n}$ を掛けて全部足します(=その周波数との相関をとる)。</p>
+<div class="box-r"><span class="t">なぜ $e^{-j\omega n}$ を掛けるのか</span>
+信号に周波数 $\omega_0$ の成分 $e^{\jj\omega_0 n}$ が入っているとき、$e^{-\jj\omega n}$ を掛けると $e^{\jj(\omega_0-\omega)n}$ になります。$\omega=\omega_0$ のときだけ回転が止まって $1$ になり、足し合わせると大きな値が残ります。それ以外の $\omega$ では回転し続けるので、足すと打ち消し合います。
+</div>
+
+<h2>3.2 連続時間フーリエ変換 (CTFT)</h2>
+$$\XO=\calF\{\xt\}=\int_{-\infty}^{\infty}x(t)\,e^{-\jj\Om t}\,dt,\qquad x(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}X(\Omega)\,e^{\jj\Omega t}\,d\Omega$$
+<p>アナログ信号用。$\Om=2\pi f$ [rad/s]。計算機では直接計算できませんが、サンプリング定理の説明に必要です。</p>
+
+<h2>3.3 離散時間フーリエ変換 (DTFT)</h2>
+<div class="box-b"><span class="t">DTFT の定義</span>
+$$\Xw=\calF\{\xn\}=\sum_{\nn=-\infty}^{\infty}x[n]\,e^{-\jj\om n},\qquad
+x[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{j\omega})\,e^{\jj\omega n}\,d\omega$$
+積分が総和 $\sum$ に変わっただけです(時間が離散だから)。
+</div>
+<div class="box-r"><span class="t">DTFT の重要な性質</span>
+<ul>
+    <li><b>$2\pi$ 周期</b>: $X(e^{j(\omega+2\pi)})=X(e^{j\omega})$。$e^{-\jj2\pi n}=1$($n$ が整数)だから。<b>$-\pi\le\omega\le\pi$ だけ見れば十分</b>。</li>
+    <li><b>一般に複素数</b>: $X(e^{j\omega})=|X(e^{j\omega})|\,e^{\jj\angle X(e^{j\omega})}$。絶対値を<b>振幅スペクトル</b>、偏角を<b>位相スペクトル</b>と呼ぶ。</li>
+    <li><b>実数信号なら共役対称</b>: $X(e^{-j\omega})=\cj{X(e^{j\omega})}$。振幅は偶関数、位相は奇関数 → $0\le\omega\le\pi$ だけ描けばよい。</li>
+    <li>$\omega=0$ は直流($X(e^{j0})=\sum x[n]$)、$\omega=\pi$ は最高周波数($X(e^{j\pi})=\sum(-1)^n x[n]$)。</li>
+</ul>
+</div>
+<h3>計算例</h3>
+<p><b>例1</b>: $x[n]=\{1,\,1\}$($n=0,1$)</p>
+$$X(e^{j\omega})=1+e^{-\jj\omega}=e^{-\jj\omega/2}\left(e^{\jj\omega/2}+e^{-\jj\omega/2}\right)=2\cos\!\left(\frac{\omega}{2}\right)e^{-\jj\omega/2}$$
+<p>振幅は $2\cos(\omega/2)$。$\omega=0$ で $2$、$\omega=\pi$ で $0$ → 低い周波数を通すローパス特性です。「$e^{-\jj\omega/2}$ をくくり出してオイラーの公式に持ち込む」のは定番の技です。</p>
+<p><b>例2</b>: $x[n]=a^n\,u[n]$($|a|\lt1$)。等比級数の和より</p>
+$$X(e^{j\omega})=\sum_{n=0}^{\infty}\left(a\,e^{-\jj\omega}\right)^n=\frac{1}{1-a\,e^{-\jj\omega}}$$
+
+<h3>主な性質</h3>
+<div class="tw"><table>
+<tr><th>性質</th><th>時間領域</th><th>周波数領域</th></tr>
+<tr><td>線形性</td><td>$a\,x_1[n]+b\,x_2[n]$</td><td>$a\,X_1(e^{j\omega})+b\,X_2(e^{j\omega})$</td></tr>
+<tr><td><span class="r">時間シフト</span></td><td>$x[n-n_0]$</td><td>$e^{-\jj\omega n_0}\,X(e^{j\omega})$(振幅は不変、位相だけ回る)</td></tr>
+<tr><td>周波数シフト(変調)</td><td>$e^{\jj\omega_0 n}\,x[n]$</td><td>$X(e^{j(\omega-\omega_0)})$</td></tr>
+<tr><td><span class="b">畳み込み</span></td><td>$x[n]\conv h[n]$</td><td><span class="b">$X(e^{j\omega})\cdot H(e^{j\omega})$</span></td></tr>
+<tr><td>積(窓かけ)</td><td>$x[n]\cdot w[n]$</td><td>$\dfrac{1}{2\pi}X\conv W$(周波数領域での畳み込み)</td></tr>
+<tr><td>パーセバルの等式</td><td>$\displaystyle\sum_n|x[n]|^2$</td><td>$\displaystyle\frac{1}{2\pi}\int_{-\pi}^{\pi}|X(e^{j\omega})|^2d\omega$</td></tr>
+</table></div>
+
+<h2>3.4 サンプリングするとスペクトルはどうなるか</h2>
+<p>$\xn=x(n\Ts)$ のとき、DTFT と元のアナログ信号のスペクトル $\XO$ の関係は次のとおりです。</p>
+<div class="box-b"><span class="t">サンプリング = スペクトルの周期的なコピー</span>
+$$X(e^{j\omega})\Big|_{\omega=\Omega T_s}=\frac{1}{\Ts}\sum_{k=-\infty}^{\infty}X\big(\Omega-k\,\sy{Om_s}{\Omega_s}\big),\qquad \sy{Om_s}{\Omega_s}=\frac{2\pi}{\Ts}=2\pi\fs$$
+元のスペクトルが $\sy{Om_s}{\Omega_s}$ ごとに<b>無限にコピーされて足し合わされます</b>。
+</div>
+<figure>
+<script type="text/tikz">
+\begin{tikzpicture}[scale=1.05]
+\draw[->] (-5.2,0)--(5.4,0) node[right]{$\Omega$};
+\draw[->] (0,0)--(0,1.9);
+\foreach \c in {-3,0,3} { \draw[very thick,blue] (\c-1,0)--(\c,1.2)--(\c+1,0); }
+\node[below] at (3,0) {$\Omega_s$};
+\node[below] at (-3,0) {$-\Omega_s$};
+\node[below] at (1,0) {$\Omega_m$};
+\draw[red,dashed,thick] (1.5,0)--(1.5,1.6);
+\node[red] at (1.5,2.0) {$\frac{\Omega_s}{2}$};
+\node at (-4.2,1.7) {(a) $\Omega_s > 2\Omega_m$};
+\end{tikzpicture}
+</script>
+<figcaption>(a) コピーどうしが重ならない → ローパスフィルタで中央の1個を取り出せば元に戻せる</figcaption>
+</figure>
+<figure>
+<script type="text/tikz">
+\begin{tikzpicture}[scale=1.05]
+\draw[->] (-5.2,0)--(5.4,0) node[right]{$\Omega$};
+\draw[->] (0,0)--(0,1.9);
+\fill[red!35] (0.6,0)--(1,0.343)--(1.4,0)--cycle;
+\fill[red!35] (-0.6,0)--(-1,0.343)--(-1.4,0)--cycle;
+\fill[red!35] (2.6,0)--(3,0.343)--(3.4,0)--cycle;
+\fill[red!35] (-2.6,0)--(-3,0.343)--(-3.4,0)--cycle;
+\foreach \c in {-2,0,2} { \draw[very thick,blue] (\c-1.4,0)--(\c,1.2)--(\c+1.4,0); }
+\draw[very thick,blue] (-5.2,0.171)--(-4,1.2)--(-2.6,0);
+\draw[very thick,blue] (2.6,0)--(4,1.2)--(5.2,0.171);
+\node[below] at (2,0) {$\Omega_s$};
+\node[below] at (-2,0) {$-\Omega_s$};
+\draw[red,dashed,thick] (1,0)--(1,1.6);
+\node[red] at (1,2.0) {$\frac{\Omega_s}{2}$};
+\node at (-4.0,1.7) {(b) $\Omega_s < 2\Omega_m$};
+\end{tikzpicture}
+</script>
+<figcaption>(b) コピーどうしが重なる(赤い部分)→ <b>エイリアシング</b>。重なった成分は二度と分離できない</figcaption>
+</figure>
+
+<h2>3.5 サンプリング定理</h2>
+<div class="box-b"><span class="t">サンプリング定理(標本化定理)</span>
+信号に含まれる最高周波数が $\sy{fmax}{f_{\max}}$ のとき、
+$$\fs\gt2\,\sy{fmax}{f_{\max}}$$
+でサンプリングすれば、サンプル値 $\xn$ から元のアナログ信号 $\xt$ を<b>完全に</b>復元できる。
+</div>
+<ul>
+    <li>$\fs/2$ を<span class="r">ナイキスト周波数</span>と呼ぶ。サンプル列が表現できる周波数の上限。</li>
+    <li>CD は $\fs=44.1\,\text{kHz}$(人間の可聴域 約 $20\,\text{kHz}$ の2倍強)、電話は $8\,\text{kHz}$(音声帯域 $3.4\,\text{kHz}$)。</li>
+</ul>
+
+<h3>エイリアシング(折り返し雑音)</h3>
+<p>$\fs/2$ を超える成分は、低い周波数に化けて現れます。$\cos(2\pi f n/\fs)$ は $f$ に $\fs$ の整数倍を足しても同じサンプル列になるからです。</p>
+<div class="box-b"><span class="t">見かけの周波数の求め方</span>
+$$f_{\text{alias}}=\big|\,f-m\,\fs\,\big|\qquad(m\text{ は }f/\fs\text{ に最も近い整数})$$
+$f$ から $\fs$ を何回か引いて $[-\fs/2,\ \fs/2]$ の範囲に入れ、絶対値をとる。
+</div>
+<p>例: $\fs=8\,\text{kHz}$ で $5\,\text{kHz}$ の正弦波 → $|5-8|=3\,\text{kHz}$ に見える。$7\,\text{kHz}$ → $1\,\text{kHz}$。$9\,\text{kHz}$ → $1\,\text{kHz}$。</p>
+<div class="box-r"><span class="t">対策: アンチエイリアスフィルタ</span>
+エイリアシングは<b>サンプリングした後では取り除けません</b>。A/D 変換の<b>前</b>にアナログのローパスフィルタで $\fs/2$ 以上を落としておきます。
+</div>
+
+<h3>復元(D/A 変換)</h3>
+<p>理想的には、各サンプルに sinc 関数を掛けて足し合わせます(理想ローパスフィルタを通すことと同じ)。</p>
+$$x(t)=\sum_{n=-\infty}^{\infty}x[n]\;\mathrm{sinc}\!\left(\frac{t-n\Ts}{\Ts}\right),\qquad \mathrm{sinc}(u)=\frac{\sin\pi u}{\pi u}$$
+<p>実際の D/A 変換器は値を $\Ts$ の間保持する階段波(ゼロ次ホールド)を出し、後段のアナログ LPF で滑らかにします。</p>
+
+<h2>3.6 量子化</h2>
+<p>振幅を有限個の段階に丸める操作です。サンプリングは条件を守れば情報を失いませんが、<span class="r">量子化は必ず誤差(量子化雑音)を生みます</span>。</p>
+<div class="bd">
+    <span class="arr"><i>$\xt$</i></span>
+    <span class="blk">標本化<br><small>時間を離散に</small></span>
+    <span class="arr"><i>$\xn$</i></span>
+    <span class="blk red">量子化<br><small>振幅を離散に</small></span>
+    <span class="arr"><i>$\hat{x}[n]$</i></span>
+    <span class="blk">符号化<br><small>2進数に</small></span>
+    <span class="arr"><i>0110…</i></span>
+</div>
+<div class="box-b"><span class="t">量子化の公式($\sy{B}{B}$ ビット、入力範囲 $-V\sim+V$)</span>
+$$\sy{Delta}{\Delta}=\frac{2V}{2^{B}},\qquad \text{量子化雑音の電力}=\frac{\Delta^2}{12},\qquad \text{SNR}\approx6.02\,B+1.76\ \ [\text{dB}]$$
+<b>1ビット増やすと SNR が約 6 dB 良くなる</b>(雑音の振幅が半分)。16 ビットなら約 98 dB。
+</div>
+<p class="hint">量子化誤差 $e[n]=\hat x[n]-x[n]$ は $-\Delta/2\sim\Delta/2$ に一様に分布するとみなせるので、その分散が $\Delta^2/12$ になります。SNR の式はフルスケールの正弦波(電力 $V^2/2$)を入れたときの値です。</p>
+
+<h2>3.7 実務コーディング</h2>
+<h3>エイリアシングを数値で確認する</h3>
+<pre><code>import numpy as np
+
+fs = 8000
+n  = np.arange(32)
+x5 = np.cos(2*np.pi*5000*n/fs)     <span class="cm"># 5 kHz(ナイキスト 4 kHz を超えている)</span>
+x3 = np.cos(2*np.pi*3000*n/fs)     <span class="cm"># 3 kHz</span>
+print(np.allclose(x5, x3))         <span class="cm"># True — サンプル列としては完全に同じ</span></code></pre>
+
+<h3>サンプリング周波数を変える(リサンプリング)</h3>
+<pre><code>from scipy import signal
+
+<span class="cm"># NG: ただ間引くだけ → fs/4 以上の成分が折り返す</span>
+y_bad = x[::2]
+
+<span class="cm"># OK: ローパスフィルタを掛けてから間引く(decimate が両方やってくれる)</span>
+y = signal.decimate(x, 2)                     <span class="cm"># fs → fs/2</span>
+y = signal.resample_poly(x, up=160, down=147) <span class="cm"># 44.1 kHz → 48 kHz のような有理数比の変換</span></code></pre>
+<div class="box-r"><span class="t">ダウンサンプリングの鉄則</span>
+<code>x[::M]</code> は「デジタルの世界でもう一度サンプリングする」ことです。新しいナイキスト周波数 $\fs/(2M)$ を超える成分があれば、やはりエイリアシングが起きます。<b>必ずローパスフィルタ → 間引きの順</b>。
+</div>
+
+<h3>量子化とスケーリング</h3>
+<pre><code>def quantize(x, bits, vmax=1.0):
+    """[-vmax, vmax) を 2**bits 段階に丸める(ミッドトレッド型)"""
+    delta = 2 * vmax / 2**bits                  <span class="cm"># ステップ幅 Δ</span>
+    q = np.round(x / delta) * delta
+    return np.clip(q, -vmax, vmax - delta)      <span class="cm"># 範囲外はクリップ(飽和)</span>
+
+x  = 0.99 * np.sin(2*np.pi*np.arange(100000)*0.01234)
+e  = quantize(x, 8) - x
+snr = 10*np.log10(np.mean(x**2) / np.mean(e**2))
+print(snr)                                      <span class="cm"># 約 49.8 dB ≈ 6.02*8 + 1.76</span>
+
+<span class="cm"># WAV (int16) との変換</span>
+xf  = x_int16.astype(np.float64) / 32768.0            <span class="cm"># 読み込み後: [-1, 1) に正規化</span>
+out = np.clip(np.round(yf * 32767), -32768, 32767).astype(np.int16)   <span class="cm"># 書き出し前: クリップ必須</span></code></pre>
+<div class="box-r"><span class="t">実務での注意</span>
+<ul>
+    <li><b>クリップせずに <code>astype(np.int16)</code> するとラップアラウンド</b>($+32768$ が $-32768$ になる)して激しいノイズになる。</li>
+    <li>入力レベルが小さいと使えるビット数が実質的に減る。A/D の前のアナログゲインで信号をフルスケール付近まで持ち上げる(ただしクリップさせない)。</li>
+    <li>dB の計算は、電力比なら $10\log_{10}$、振幅比なら $20\log_{10}$。</li>
+</ul>
+</div>
+
+<h2>練習問題</h2>
+<div class="exercise" data-gen="alias"></div>
+<div class="exercise" data-gen="quant"></div>
+<div class="exercise">
+    <div class="q">$x[n]=\{1,\,2,\,1\}$($n=0,1,2$)の DTFT $X(e^{j\omega})$ を求め、$\omega=0,\ \pi/2,\ \pi$ での振幅 $|X(e^{j\omega})|$ を計算せよ。</div>
+    <div class="ans">$X(e^{j\omega})=1+2e^{-j\omega}+e^{-j2\omega}=e^{-j\omega}\left(e^{j\omega}+2+e^{-j\omega}\right)=(2+2\cos\omega)\,e^{-j\omega}$。振幅は $2+2\cos\omega$ なので、$\omega=0$ で $4$、$\omega=\pi/2$ で $2$、$\omega=\pi$ で $0$。ローパス特性。</div>
+</div>
+<div class="exercise">
+    <div class="q">最高周波数 $3\,\text{kHz}$ の信号に $5\,\text{kHz}$ の雑音が混入している。これを $f_s=8\,\text{kHz}$ でサンプリングすると、雑音は何 kHz に現れるか。信号帯域と重なるか。</div>
+    <div class="ans">ナイキスト周波数は $4\,\text{kHz}$。雑音は $|5-8|=3\,\text{kHz}$ に折り返す。信号帯域($0\sim3\,\text{kHz}$)の上端と重なるため、サンプリング後には除去できない。サンプリング前にアナログ LPF で $4\,\text{kHz}$ 以上を落とす必要がある。</div>
+</div>
+<div class="exercise">
+    <div class="q">$y[n]=x[n-3]$(3サンプル遅延)の周波数応答 $H(e^{j\omega})$ と、その振幅・位相を求めよ。</div>
+    <div class="ans">時間シフトの性質より $Y(e^{j\omega})=e^{-j3\omega}X(e^{j\omega})$、よって $H(e^{j\omega})=e^{-j3\omega}$。振幅 $|H|=1$(全周波数をそのまま通す)、位相 $\angle H=-3\omega$(周波数に比例する直線位相)。</div>
+</div>
+
+<nav class="pn">
+    <a href="./02-convolution.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./04-dft.html">次のページへ →</a>
+</nav>
+</main>
+</body>
+</html>

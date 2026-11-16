@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5. Z変換と伝達関数 — デジタル信号処理ノート</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+<script defer src="./sim.js"></script>
+<script src="https://tikzjax.com/v1/tikzjax.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="./04-dft.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./06-filter.html">次のページへ →</a>
+</nav>
+
+<h1>5. Z変換と伝達関数</h1>
+<p><span class="lecture">第9回</span><span class="lecture">第10回</span> Z変換は、差分方程式(時間領域の漸化式)を<b>多項式の割り算</b>に変える道具です。システムの安定性やフィルタの設計は、すべてこの上で行います。</p>
+
+<h2>5.1 Z変換の定義</h2>
+<div class="box-b"><span class="t">Z変換</span>
+$$\Xz=\calZ\{\xn\}=\sum_{\nn=-\infty}^{\infty}x[n]\,\zz^{-n}$$
+$\zz$ は複素数の変数。「$x[n]$ を係数、$z^{-n}$ を目印」にして1本の式にまとめたものです。
+</div>
+<p>有限長の信号なら、ただ並べるだけです。例: $x[n]=\{1,\,2,\,3\}$($n=0,1,2$)→ $X(z)=1+2z^{-1}+3z^{-2}$。<b>$z^{-n}$ の係数が、時刻 $n$ の値</b>です。</p>
+
+<h3>DTFT との関係</h3>
+<p>$\zz=\sy{r}{r}\,e^{\jj\om}$ と極形式で書くと $X(z)=\sum x[n]\,r^{-n}e^{-\jj\omega n}$。つまり Z変換は「$x[n]$ に $r^{-n}$ を掛けてから DTFT したもの」です。</p>
+<div class="box-b"><span class="t">単位円上の Z変換 = DTFT</span>
+$$\Xw=\Xz\Big|_{z=e^{j\omega}}$$
+$r=1$(単位円 $|z|=1$)の上を1周すると周波数特性が得られます。DTFT を $X(e^{j\omega})$ と書くのはこのためです。
+</div>
+<div class="tw"><table>
+<tr><th>単位円上の点</th><th>$z$ の値</th><th>周波数</th></tr>
+<tr><td>右端</td><td>$z=1$</td><td>$\omega=0$(直流)</td></tr>
+<tr><td>上端</td><td>$z=\jj$</td><td>$\omega=\pi/2$($f=\fs/4$)</td></tr>
+<tr><td>左端</td><td>$z=-1$</td><td>$\omega=\pi$(ナイキスト周波数 $\fs/2$)</td></tr>
+</table></div>
+
+<h2>5.2 基本の変換と収束領域 (ROC)</h2>
+<p>最重要の例: $x[n]=\sy{a}{a}^n\,\un$。等比級数の和の公式を使います。</p>
+$$X(z)=\sum_{n=0}^{\infty}a^n z^{-n}=\sum_{n=0}^{\infty}\left(a\,z^{-1}\right)^n=\frac{1}{1-a\,z^{-1}}=\frac{z}{z-a}\qquad\big(|a\,z^{-1}|\lt1\iff|z|\gt|a|\big)$$
+<div class="box-r"><span class="t">収束領域 (ROC)</span>
+無限級数が収束する $z$ の範囲を<b>収束領域</b>($\sy{ROC}{\text{ROC}}$)と呼びます。上の例では $|z|\gt|a|$(半径 $|a|$ の円の<b>外側</b>)。Z変換は「式」と「ROC」がセットで初めて意味を持ちます。
+</div>
+<figure>
+<script type="text/tikz">
+\begin{tikzpicture}[scale=1.45]
+\fill[blue!15] (-1.8,-1.8) rectangle (1.8,1.8);
+\fill[white] (0,0) circle (0.6);
+\draw[blue,thick] (0,0) circle (0.6);
+\draw[->] (-2,0)--(2.15,0) node[right]{$\mathrm{Re}\,z$};
+\draw[->] (0,-2)--(0,2.15) node[above]{$\mathrm{Im}\,z$};
+\draw[dashed,very thick] (0,0) circle (1);
+\node[red] at (0.6,0) {$\times$};
+\node[red,font=\scriptsize] at (0.6,-0.22) {$a$};
+\draw[thick] (0,0) circle (1.6pt);
+\node[blue] at (1.25,1.5) {ROC};
+\node at (-1.0,-1.0) {$r=1$};
+\end{tikzpicture}
+</script>
+<figcaption>図: $a^n u[n]$ の極($\times$、$z=a$)、零点($\circ$、$z=0$)、収束領域 $|z|\gt|a|$(青)。破線は単位円 $|z|=1$。ROC が単位円を含む($|a|\lt1$)ので、このシステムは安定。</figcaption>
+</figure>
+<div class="box-r"><span class="t">ROC のルール</span>
+<ul>
+    <li>ROC は極を含まない。</li>
+    <li><b>因果的な信号</b>(右側信号)→ ROC は一番外側の極より<b>外側</b>。</li>
+    <li>有限長の信号 → ROC は $z$ 平面全体($z=0$ や $z=\infty$ を除くことがある)。</li>
+    <li><b>ROC が単位円を含む $\iff$ DTFT が存在する $\iff$ 安定</b>。</li>
+    <li>同じ式でも ROC が違えば別の信号: $-a^n u[-n-1]$ も $\dfrac{1}{1-az^{-1}}$ だが ROC は $|z|\lt|a|$。</li>
+</ul>
+</div>
+
+<h3>Z変換表</h3>
+<div class="tw"><table>
+<tr><th>$x[n]$</th><th>$X(z)$</th><th>ROC</th></tr>
+<tr><td>$\delta[n]$</td><td>$1$</td><td>全平面</td></tr>
+<tr><td>$\delta[n-k]$</td><td>$z^{-k}$</td><td>$z\ne0$</td></tr>
+<tr><td>$u[n]$</td><td>$\dfrac{1}{1-z^{-1}}$</td><td>$|z|\gt1$</td></tr>
+<tr><td><span class="b">$a^n u[n]$</span></td><td><span class="b">$\dfrac{1}{1-a\,z^{-1}}$</span></td><td>$|z|\gt|a|$</td></tr>
+<tr><td>$n\,a^n u[n]$</td><td>$\dfrac{a\,z^{-1}}{(1-a\,z^{-1})^2}$</td><td>$|z|\gt|a|$</td></tr>
+<tr><td>$\cos(\omega_0n)\,u[n]$</td><td>$\dfrac{1-\cos\omega_0\,z^{-1}}{1-2\cos\omega_0\,z^{-1}+z^{-2}}$</td><td>$|z|\gt1$</td></tr>
+<tr><td>$r^n\sin(\omega_0n)\,u[n]$</td><td>$\dfrac{r\sin\omega_0\,z^{-1}}{1-2r\cos\omega_0\,z^{-1}+r^2z^{-2}}$</td><td>$|z|\gt r$</td></tr>
+</table></div>
+
+<h2>5.3 Z変換の性質</h2>
+<div class="tw"><table>
+<tr><th>性質</th><th>時間領域</th><th>z 領域</th></tr>
+<tr><td>線形性</td><td>$a\,x_1[n]+b\,x_2[n]$</td><td>$a\,X_1(z)+b\,X_2(z)$</td></tr>
+<tr><td><span class="b">時間シフト(遅延)</span></td><td>$x[n-k]$</td><td><span class="b">$z^{-k}\,X(z)$</span></td></tr>
+<tr><td><span class="b">畳み込み</span></td><td>$x[n]\conv h[n]$</td><td><span class="b">$X(z)\cdot H(z)$</span></td></tr>
+<tr><td>指数の乗算</td><td>$a^n\,x[n]$</td><td>$X(z/a)$</td></tr>
+<tr><td>$n$ の乗算</td><td>$n\,x[n]$</td><td>$-z\,\dfrac{dX(z)}{dz}$</td></tr>
+</table></div>
+<div class="box-b"><span class="t">$z^{-1}$ は「1サンプル遅延」</span>
+$\zi$ を1回掛けることは、信号を1サンプル遅らせることです。ブロック線図の $\boxed{z^{-1}}$ は、コードでは「1つ前の値を覚えておく変数」に対応します。
+</div>
+
+<h2>5.4 差分方程式と伝達関数</h2>
+<p>LTI システムは<b>定係数線形差分方程式</b>で書けます($\sy{ak}{a_0}=1$ とする)。</p>
+$$\yn=\sum_{k=0}^{\sy{M}{M}}\sy{bk}{b_k}\,x[n-k]-\sum_{k=1}^{N}\sy{ak}{a_k}\,y[n-k]$$
+<p>両辺を Z変換すると、遅延が $z^{-k}$ の掛け算になり、$Y(z)$ について解けます。</p>
+<div class="box-b"><span class="t">伝達関数</span>
+$$\Hz=\frac{Y(z)}{X(z)}=\frac{b_0+b_1z^{-1}+\cdots+b_Mz^{-M}}{1+a_1z^{-1}+\cdots+a_Nz^{-N}}=\calZ\{\hn\}$$
+伝達関数はインパルス応答の Z変換です。$Y(z)=H(z)X(z)$。
+</div>
+<div class="box-r"><span class="t">符号に注意</span>
+差分方程式で $y[n]=\cdots+0.5\,y[n-1]$ のとき、分母は $1\,{\color{#d0021b}-}\,0.5z^{-1}$、つまり $a_1=-0.5$ です。<b>差分方程式の右辺のフィードバック係数と、分母の係数 $a_k$ は符号が逆</b>。ライブラリに渡す <code>a</code> は分母の係数です。
+</div>
+
+<h3>例: 1次 IIR システム</h3>
+<p>$y[n]=a\,y[n-1]+x[n]$ を Z変換すると $Y(z)=a\,z^{-1}Y(z)+X(z)$ より</p>
+$$H(z)=\frac{1}{1-a\,z^{-1}},\qquad h[n]=a^n\,u[n]$$
+<figure>
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,scale=1.1]
+\node (x) at (0,0) {$x[n]$};
+\node[draw,circle,inner sep=1.5pt] (s) at (2,0) {$+$};
+\node (y) at (7.3,0) {$y[n]$};
+\node[draw,thick,minimum size=9mm] (d) at (3.9,-1.6) {$z^{-1}$};
+\draw[->,thick] (x)--(s);
+\draw[->,thick] (s)--(y);
+\fill (5.8,0) circle (1.8pt);
+\draw[->,thick] (5.8,0) |- (d);
+\draw[->,thick] (d) -| (s);
+\node[red] at (2.75,-1.3) {$a$};
+\node[font=\scriptsize] at (5.2,-1.3) {$y[n-1]$};
+\end{tikzpicture}
+</script>
+<figcaption>図: $y[n]=a\,y[n-1]+x[n]$ のブロック線図。出力を1サンプル遅らせ、$a$ 倍して入力に足し戻す(フィードバック)。</figcaption>
+</figure>
+
+<h2>5.5 極・零点と安定性</h2>
+<p>$H(z)$ を $z$ の多項式の比に直して因数分解します。</p>
+$$H(z)=b_0\,\frac{(z-z_1)(z-z_2)\cdots}{(z-p_1)(z-p_2)\cdots}$$
+<ul>
+    <li><span class="r">零点</span> $z_i$: 分子が $0$ になる点。$H(z_i)=0$。図では $\circ$。</li>
+    <li><span class="r">極</span> $p_i$: 分母が $0$ になる点。$|H(p_i)|=\infty$。図では $\times$。</li>
+</ul>
+<div class="box-b"><span class="t">安定判別</span>
+因果的な LTI システムが安定 $\iff$ <b>すべての極が単位円の内側</b>にある($|p_i|\lt1$)。
+<br>理由: 極 $p$ はインパルス応答に $p^n$ の項を作る。$|p|\lt1$ なら減衰し、$|p|\gt1$ なら発散する。FIR フィルタは極が原点にしかないので常に安定。
+</div>
+
+<h3>動かして確かめる: 2次システムの極</h3>
+<p>$H(z)=\dfrac{1}{1-2r\cos\theta\,z^{-1}+r^2z^{-2}}$(極は $z=r\,e^{\pm\jj\theta}$)</p>
+<div class="sim">
+    <div class="ctl">
+        <label><span>極の半径 $r$</span><input type="range" id="pz-r" min="0" max="1.15" step="0.01" value="0.9"><output id="pz-rv"></output></label>
+        <label><span>極の角度 $\theta$</span><input type="range" id="pz-th" min="0" max="180" step="1" value="45"><output id="pz-thv"></output></label>
+    </div>
+    <canvas id="pz-canvas" height="300"></canvas>
+    <div class="readout" id="pz-info"></div>
+    <p class="hint">左: $z$ 平面(赤い×が極、破線が単位円)。中: 振幅特性 $|H(e^{j\omega})|$ [dB]。右: インパルス応答 $h[n]$。$r$ を $1$ に近づけるとピークが鋭くなり、$1$ を超えると発散します。$\theta$ がピークの周波数を決めます。</p>
+</div>
+
+<h2>5.6 逆 Z変換</h2>
+<h3>方法1: 部分分数分解(表に戻す)</h3>
+<p>例: $H(z)=\dfrac{1}{\left(1-\frac12z^{-1}\right)\left(1-\frac13z^{-1}\right)}$(因果的)</p>
+$$H(z)=\frac{A}{1-\frac12z^{-1}}+\frac{B}{1-\frac13z^{-1}}$$
+<p>$A$ は「$\left(1-\frac12z^{-1}\right)$ を掛けてから $z^{-1}=2$ を代入」、$B$ は「$\left(1-\frac13z^{-1}\right)$ を掛けてから $z^{-1}=3$ を代入」で求まります。</p>
+$$A=\frac{1}{1-\frac13\cdot2}=3,\qquad B=\frac{1}{1-\frac12\cdot3}=-2\qquad\Longrightarrow\qquad h[n]=\left\{3\left(\tfrac12\right)^n-2\left(\tfrac13\right)^n\right\}u[n]$$
+<p>検算: $h[0]=3-2=1$、$h[1]=\frac32-\frac23=\frac56$。</p>
+<h3>方法2: べき級数展開(差分方程式を回す)</h3>
+<p>上の $H(z)$ の分母は $1-\frac56z^{-1}+\frac16z^{-2}$ なので、差分方程式は $y[n]=\frac56y[n-1]-\frac16y[n-2]+x[n]$。$x[n]=\delta[n]$ を入れて順に計算すると $h[0]=1$、$h[1]=\frac56$、$h[2]=\frac{25}{36}-\frac16=\frac{19}{36}$、… と求まります。コードで <code>lfilter</code> にインパルスを入れるのはこの方法です。</p>
+
+<h2>5.7 実務コーディング</h2>
+<pre><code>import numpy as np
+from scipy import signal
+
+<span class="cm"># H(z) = (b0 + b1 z^-1 + ...) / (a0 + a1 z^-1 + ...)   ← z^-1 の昇べきの順に並べる</span>
+<span class="cm"># y[n] = (5/6) y[n-1] - (1/6) y[n-2] + x[n]</span>
+b = [1.0]
+a = [1.0, -5/6, 1/6]             <span class="cm"># 差分方程式の右辺の係数とは符号が逆!</span>
+
+<span class="cm"># インパルス応答 = δ[n] を入れた出力</span>
+delta = np.zeros(8); delta[0] = 1
+h = signal.lfilter(b, a, delta)           <span class="cm"># [1, 0.8333, 0.5278, ...]</span>
+
+<span class="cm"># 極・零点・安定性</span>
+z, p, k = signal.tf2zpk(b, a)             <span class="cm"># p = [0.5, 0.3333]</span>
+print("stable:", np.all(np.abs(p) &lt; 1))   <span class="cm"># True</span>
+
+<span class="cm"># 部分分数分解(逆Z変換の手計算の検算に便利)</span>
+r, p, _ = signal.residuez(b, a)           <span class="cm"># r = [-2, 3], p = [0.333, 0.5] → h[n] = Σ r_i p_i^n</span>
+
+<span class="cm"># 周波数応答 = 単位円上の H(z)</span>
+w, H = signal.freqz(b, a, worN=512)       <span class="cm"># w: 0..π [rad/sample]</span></code></pre>
+
+<h3><code>lfilter</code> の中身(差分方程式をそのまま回す)</h3>
+<pre><code>def lfilter_naive(b, a, x):
+    """y[n] = Σ b[k] x[n-k] - Σ a[k] y[n-k]   (a[0] = 1 を仮定)"""
+    y = np.zeros(len(x))
+    for n in range(len(x)):
+        acc = 0.0
+        for k in range(len(b)):
+            if n - k >= 0:
+                acc += b[k] * x[n - k]      <span class="cm"># フィードフォワード(入力の過去)</span>
+        for k in range(1, len(a)):
+            if n - k >= 0:
+                acc -= a[k] * y[n - k]      <span class="cm"># フィードバック(出力の過去)。符号はマイナス</span>
+        y[n] = acc
+    return y</code></pre>
+<div class="box-r"><span class="t">実務での注意</span>
+<ul>
+    <li><b>係数の並び順</b>: SciPy / MATLAB の <code>b, a</code> は $z^{-1}$ の昇べき(= $z$ の降べき)。<code>a[0]</code> は $y[n]$ の係数で、通常 $1$。</li>
+    <li><b>符号の規約</b>: 教科書の差分方程式 $y[n]=\cdots+0.5y[n-1]$ → <code>a = [1, -0.5]</code>。逆にすると不安定なフィルタになることがある。</li>
+    <li><b>高次の IIR を <code>b, a</code> 形式で持たない</b>。8次程度から係数の丸め誤差で極が動き、不安定になる。2次セクションの縦続 (SOS) で持つ(→ <a href="./06-filter.html">6章</a>)。</li>
+    <li><b>極が単位円に近い</b>($|p|\approx0.999$)フィルタは <code>float32</code> や固定小数点で発振・リミットサイクルを起こしやすい。</li>
+    <li>分母と分子の長さが違うときに <code>np.roots</code> で極零を求めるなら、短い方を 0 で埋めて長さを揃える(<code>tf2zpk</code> は自動でやる)。</li>
+</ul>
+</div>
+
+<h2>練習問題</h2>
+<div class="exercise" data-gen="zfir"></div>
+<div class="exercise" data-gen="zpole"></div>
+<div class="exercise">
+    <div class="q">$x[n]=\{2,\,0,\,-1\}$($n=0,1,2$)を2サンプル遅らせた信号 $x[n-2]$ の Z変換を求めよ。</div>
+    <div class="ans">$X(z)=2-z^{-2}$。遅延の性質より $z^{-2}X(z)=2z^{-2}-z^{-4}$。($n=2$ に $2$、$n=4$ に $-1$ が立つ信号になっている。)</div>
+</div>
+<div class="exercise">
+    <div class="q">因果的なシステム $H(z)=\dfrac{1}{\left(1-\frac12z^{-1}\right)\left(1+\frac14z^{-1}\right)}$ のインパルス応答 $h[n]$ を部分分数分解で求めよ。安定か。</div>
+    <div class="ans">$A=\dfrac{1}{1+\frac14\cdot2}=\dfrac23$($z^{-1}=2$ を代入)、$B=\dfrac{1}{1-\frac12\cdot(-4)}=\dfrac13$($z^{-1}=-4$ を代入)。よって $h[n]=\left\{\dfrac23\left(\dfrac12\right)^n+\dfrac13\left(-\dfrac14\right)^n\right\}u[n]$。検算: $h[0]=\frac23+\frac13=1$。極は $z=\frac12,\ -\frac14$ でどちらも単位円内なので安定。</div>
+</div>
+<div class="exercise">
+    <div class="q">$y[n]=x[n]+x[n-1]-\dfrac14y[n-2]$ の伝達関数、極、零点を求め、安定性を判定せよ。</div>
+    <div class="ans">$Y(z)\left(1+\frac14z^{-2}\right)=X(z)\left(1+z^{-1}\right)$ より $H(z)=\dfrac{1+z^{-1}}{1+\frac14z^{-2}}=\dfrac{z(z+1)}{z^2+\frac14}$。零点は $z=0,\ -1$、極は $z^2=-\frac14$ より $z=\pm j\frac12$。$|p|=\frac12\lt1$ なので安定。零点 $z=-1$ があるので $\omega=\pi$ の成分は完全に遮断される。</div>
+</div>
+
+<nav class="pn">
+    <a href="./04-dft.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./06-filter.html">次のページへ →</a>
+</nav>
+</main>
+</body>
+</html>

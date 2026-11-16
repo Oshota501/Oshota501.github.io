@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2. 畳み込み演算 — デジタル信号処理ノート</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+<script defer src="./sim.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="./01-signals.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./03-fourier.html">次のページへ →</a>
+</nav>
+
+<h1>2. 畳み込み演算</h1>
+<p><span class="lecture">第2回</span> LTI システムの出力は「入力」と「インパルス応答」の畳み込みで完全に決まります。信号処理でいちばん大事な演算です。</p>
+
+<h2>2.1 インパルス応答</h2>
+<p>システムに単位インパルス $\dn$ を入れたときの出力を<b>インパルス応答</b>と呼び、$\hn$ と書きます。</p>
+<div class="bd">
+    <span class="arr"><i>$\dn$</i></span>
+    <span class="blk blue">LTI システム</span>
+    <span class="arr"><i>$\hn$</i></span>
+</div>
+<div class="box-r"><span class="t">なぜインパルス応答だけで十分なのか</span>
+<ol>
+    <li>どんな入力もインパルスの和で書ける: $\ \xn=\sum_{\kc}x[\kc]\,\delta[n-\kc]$(<a href="./01-signals.html">1章</a>)</li>
+    <li><b>時不変</b>なので、$\delta[n-\kc]$ を入れると $h[n-\kc]$ が出る</li>
+    <li><b>線形</b>なので、$x[\kc]$ 倍して足し合わせた入力には、$x[\kc]$ 倍して足し合わせた出力が出る</li>
+</ol>
+</div>
+
+<h2>2.2 畳み込みの定義</h2>
+<div class="box-b"><span class="t">畳み込み和 (convolution sum)</span>
+$$\yn=\xn\conv\hn=\sum_{\kc=-\infty}^{\infty}x[\kc]\;h[\nn-\kc]$$
+$\conv$ は掛け算ではなく、この総和全体を表す記号です。
+</div>
+<div class="bd">
+    <span class="arr"><i>$\xn$</i></span>
+    <span class="blk blue">$\hn$</span>
+    <span class="arr"><i>$\yn=\xn\conv\hn$</i></span>
+</div>
+<p>式の読み方: 出力の時刻 $\nn$ を1つ固定し、$\kc$ を動かして「$x[k]$ と $h[n-k]$ の積」を全部足します。添字の和が必ず $k+(n-k)=n$ になることがポイントです。</p>
+<div class="box-r"><span class="t">2通りのイメージ</span>
+<ul>
+    <li><b>エコーの重ね合わせ</b>: 入力の各サンプル $x[k]$ が、$k$ だけ遅れて $x[k]$ 倍されたインパルス応答 $x[k]\,h[n-k]$ を出す。それらを全部足したものが出力。</li>
+    <li><b>反転してずらす (flip &amp; slide)</b>: $h[k]$ を左右反転して $h[-k]$ にし、$n$ だけずらした $h[n-k]$ を $x[k]$ に重ねて、重なった部分の積の和をとる。</li>
+</ul>
+</div>
+
+<h2>2.3 手計算の方法</h2>
+<p>例: $x[n]=\{1,\,2,\,3\}$、$h[n]=\{1,\,-1,\,2\}$(どちらも左端が $n=0$)。</p>
+<h3>方法A: 筆算(掛け算の筆算と同じ。ただし繰り上がりなし)</h3>
+<div class="tw"><table style="width:auto;text-align:right">
+<tr><th></th><th>$n=0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th></tr>
+<tr><td>$x[0]\cdot h$ → $1\times\{1,-1,2\}$</td><td>$1$</td><td>$-1$</td><td>$2$</td><td></td><td></td></tr>
+<tr><td>$x[1]\cdot h$ を1つ右へ → $2\times\{1,-1,2\}$</td><td></td><td>$2$</td><td>$-2$</td><td>$4$</td><td></td></tr>
+<tr><td>$x[2]\cdot h$ を2つ右へ → $3\times\{1,-1,2\}$</td><td></td><td></td><td>$3$</td><td>$-3$</td><td>$6$</td></tr>
+<tr><td><span class="b">縦に足す → $y[n]$</span></td><td class="b">$1$</td><td class="b">$1$</td><td class="b">$3$</td><td class="b">$1$</td><td class="b">$6$</td></tr>
+</table></div>
+<h3>方法B: 定義どおり</h3>
+$$\begin{aligned}
+y[0]&=x[0]h[0]=1\\
+y[1]&=x[0]h[1]+x[1]h[0]=-1+2=1\\
+y[2]&=x[0]h[2]+x[1]h[1]+x[2]h[0]=2-2+3=3\\
+y[3]&=x[1]h[2]+x[2]h[1]=4-3=1\\
+y[4]&=x[2]h[2]=6
+\end{aligned}$$
+<div class="box-b"><span class="t">長さと検算</span>
+<ul>
+    <li>長さ $L$ と長さ $M$ の畳み込みの長さは <b>$L+M-1$</b>(上の例: $3+3-1=5$)</li>
+    <li>開始位置は足し算: $x$ が $n=a$ 始まり、$h$ が $n=b$ 始まりなら $y$ は $n=a+b$ 始まり</li>
+    <li>検算: $\sum y[n]=\big(\sum x[n]\big)\big(\sum h[n]\big)$(上の例: $12=6\times2$)</li>
+</ul>
+</div>
+
+<h3>動かして確かめる</h3>
+<div class="sim">
+    <div class="ctl">
+        <label><span>$x[n]$</span><input type="text" id="cv-x" value="1, 2, 3"></label>
+        <label><span>$h[n]$</span><input type="text" id="cv-h" value="1, -1, 2"></label>
+        <label><span>時刻 $n$</span><input type="range" id="cv-n" min="-1" max="5" value="2" step="1"><output id="cv-nv"></output></label>
+    </div>
+    <canvas id="cv-canvas" height="330"></canvas>
+    <div class="readout" id="cv-expr"></div>
+    <p class="hint">上段: $x[k]$(黒)、中段: 反転してずらした $h[n-k]$(赤)、下段: 出力 $y[n]$(青、現在の $n$ を塗りつぶし)。数値はカンマ区切りで書き換えられます。</p>
+</div>
+
+<h2>2.4 畳み込みの性質</h2>
+<div class="tw"><table>
+<tr><th>性質</th><th>式</th><th>システムとしての意味</th></tr>
+<tr><td><span class="r">交換則</span></td><td>$x\conv h=h\conv x$</td><td>入力とインパルス応答を入れ替えても同じ</td></tr>
+<tr><td><span class="r">結合則</span></td><td>$(x\conv h_1)\conv h_2=x\conv(h_1\conv h_2)$</td><td>縦続(直列)接続は $h_1\conv h_2$ の1個のシステムと等価。順番も入れ替え可</td></tr>
+<tr><td><span class="r">分配則</span></td><td>$x\conv(h_1+h_2)=x\conv h_1+x\conv h_2$</td><td>並列接続は $h_1+h_2$ の1個のシステムと等価</td></tr>
+<tr><td>単位元</td><td>$x[n]\conv\delta[n]=x[n]$</td><td>$\delta[n]$ は「何もしないシステム」</td></tr>
+<tr><td><span class="b">遅延</span></td><td>$x[n]\conv\delta[n-n_0]=x[n-n_0]$</td><td>ずれたインパルスとの畳み込み = 信号をずらすだけ</td></tr>
+</table></div>
+<div class="bd">
+    <span class="arr"><i>$\xn$</i></span>
+    <span class="blk">$h_1[n]$</span>
+    <span class="arr"></span>
+    <span class="blk">$h_2[n]$</span>
+    <span class="arr"><i>$\yn$</i></span>
+    <span style="margin:0 14px;font-weight:800">＝</span>
+    <span class="arr"><i>$\xn$</i></span>
+    <span class="blk blue">$h_1[n]\conv h_2[n]$</span>
+    <span class="arr"><i>$\yn$</i></span>
+</div>
+
+<h2>2.5 インパルス応答から分かるシステムの性質</h2>
+<div class="box-b"><span class="t">因果性と安定性の判定</span>
+$$\text{因果的}\iff h[n]=0\ \ (n\lt0), \qquad\qquad \text{BIBO安定}\iff\sum_{n=-\infty}^{\infty}\big|h[n]\big|\lt\infty$$
+</div>
+<ul>
+    <li>$h[n]$ の長さが有限 → <span class="r">FIR</span> (Finite Impulse Response)。絶対値の和は必ず有限なので<b>常に安定</b>。</li>
+    <li>$h[n]$ が無限に続く → <span class="r">IIR</span> (Infinite Impulse Response)。例: $h[n]=a^n u[n]$ は $\sum|a|^n=\dfrac{1}{1-|a|}$($|a|\lt1$ のとき)なので、$|a|\lt1$ なら安定、$|a|\ge1$ なら不安定。</li>
+</ul>
+
+<h2>2.6 畳み込みと周波数領域(予告)</h2>
+<div class="box-b"><span class="t">畳み込み定理</span>
+$$\yn=\xn\conv\hn\quad\Longleftrightarrow\quad Y(e^{j\omega})=\Xw\cdot\Hw\quad\Longleftrightarrow\quad Y(z)=\Xz\cdot\Hz$$
+<b>時間領域の畳み込みは、周波数領域(z領域)ではただの掛け算</b>になります。フーリエ変換やZ変換を学ぶ最大の理由がこれです(→ <a href="./03-fourier.html">3章</a>、<a href="./05-ztransform.html">5章</a>)。
+</div>
+
+<h2>2.7 実務コーディング</h2>
+<h3>定義どおりの実装(まず仕組みを理解する)</h3>
+<pre><code>import numpy as np
+
+def conv_naive(x, h):
+    L, M = len(x), len(h)
+    y = np.zeros(L + M - 1)            <span class="cm"># 長さは L + M - 1</span>
+    for k in range(L):                 <span class="cm"># 入力の各サンプル x[k] が</span>
+        for m in range(M):             <span class="cm"># k だけ遅れた h を x[k] 倍して足し込む</span>
+            y[k + m] += x[k] * h[m]    <span class="cm"># 添字の和 k + m が出力時刻 n</span>
+    return y
+
+print(conv_naive([1, 2, 3], [1, -1, 2]))   <span class="cm"># [1. 1. 3. 1. 6.]</span></code></pre>
+
+<h3>NumPy / SciPy を使う(実務ではこちら)</h3>
+<pre><code>from scipy import signal
+
+x = np.array([1, 2, 3]); h = np.array([1, -1, 2])
+
+np.convolve(x, h)                 <span class="cm"># mode='full'  → 長さ L+M-1 = 5  [1 1 3 1 6]</span>
+np.convolve(x, h, mode='same')    <span class="cm"># 中央の max(L,M) 個 → 入力と同じ長さにしたいとき</span>
+np.convolve(x, h, mode='valid')   <span class="cm"># 完全に重なる部分だけ → 長さ |L-M|+1</span>
+
+signal.fftconvolve(x, h)          <span class="cm"># FFT を使う。長い信号どうしならこちらが圧倒的に速い</span>
+signal.oaconvolve(x, h)           <span class="cm"># overlap-add。長い x と短い h の組み合わせに最適</span>
+signal.lfilter(h, [1.0], x)       <span class="cm"># FIR フィルタとして適用。出力は入力と同じ長さ(後ろの尻尾は切れる)</span></code></pre>
+<div class="tw"><table>
+<tr><th>方法</th><th>計算量</th><th>向いている場面</th></tr>
+<tr><td>直接計算 (<code>np.convolve</code>)</td><td>$O(LM)$</td><td>どちらかが短い(数十タップ程度まで)</td></tr>
+<tr><td>FFT (<code>fftconvolve</code>)</td><td>$O(N\log N)$</td><td>両方長い(残響の付加、相関計算など)</td></tr>
+<tr><td>ブロック処理 (<code>oaconvolve</code>)</td><td>$O(L\log M)$</td><td>長いストリームに中くらいの長さのフィルタ</td></tr>
+</table></div>
+<div class="box-r"><span class="t">実務での注意</span>
+<ul>
+    <li><b><code>mode</code> の違いで長さと位置がずれる。</b>フィルタ後に元信号と重ねて描くなら <code>'same'</code>、ただし両端 $M/2$ サンプルはゼロ埋めの影響を受けている。</li>
+    <li><b>畳み込みと相関は別物。</b><code>np.correlate(x, h)</code> は $h$ を反転<b>しない</b>。対称な $h$ なら結果は同じなので気づきにくい。画像処理や深層学習の「畳み込み層」は実は相関。</li>
+    <li><b>FFT 畳み込みは浮動小数点誤差が乗る。</b>整数入力でも結果が <code>2.9999999</code> になる。必要なら <code>np.rint</code> で丸める。</li>
+    <li><b>FIR フィルタは $M/2$ サンプルの遅延を生む</b>(対称係数のとき)。波形を時刻で比較するなら遅延分をずらす。</li>
+</ul>
+</div>
+
+<h3>リアルタイム処理(1サンプルずつ届く場合)</h3>
+<p>マイコンやオーディオのコールバックでは信号全体が手元にありません。過去の入力をリングバッファに覚えておき、サンプルが届くたびに $y[n]=\sum_{k=0}^{M}h[k]\,x[n-k]$ を計算します。</p>
+<pre><code><span class="cm">/* C: FIR フィルタ(リングバッファ版) */</span>
+#define NTAPS 5
+static const float h[NTAPS] = {0.1f, 0.2f, 0.4f, 0.2f, 0.1f};
+static float buf[NTAPS];           <span class="cm">/* 過去の入力 x[n], x[n-1], ... を保持 */</span>
+static int   pos = 0;              <span class="cm">/* 最新サンプルの書き込み位置 */</span>
+
+float fir_process(float x_new) {
+    buf[pos] = x_new;                          <span class="cm">/* x[n] を保存 */</span>
+    float y = 0.0f;
+    int idx = pos;
+    for (int k = 0; k &lt; NTAPS; k++) {          <span class="cm">/* y[n] = Σ h[k] x[n-k] */</span>
+        y += h[k] * buf[idx];
+        idx = (idx == 0) ? NTAPS - 1 : idx - 1;   <span class="cm">/* 1つ過去へ(% 演算より速い) */</span>
+    }
+    pos = (pos + 1 == NTAPS) ? 0 : pos + 1;
+    return y;
+}</code></pre>
+<pre><code><span class="cm"># Python: ブロック単位のストリーム処理。ブロックの境目で状態 zi を引き継ぐ</span>
+zi = np.zeros(len(h) - 1)
+for block in stream:                              <span class="cm"># 例: 1024 サンプルずつ届く</span>
+    out, zi = signal.lfilter(h, [1.0], block, zi=zi)</code></pre>
+<p class="hint">状態 <code>zi</code> を引き継がずにブロックごとに <code>np.convolve</code> すると、ブロックの継ぎ目で「プチッ」というノイズが出ます。ストリーム処理の典型的なバグです。</p>
+
+<h2>練習問題</h2>
+<div class="exercise" data-gen="conv"></div>
+<div class="exercise" data-gen="conv"></div>
+<div class="exercise">
+    <div class="q">$x[n]=\{1,\,2,\,3,\,4\}$($n=0\sim3$)と $h[n]=\delta[n]-\delta[n-1]$ の畳み込みを求めよ。このシステムは何をしているか。</div>
+    <div class="ans">$\delta[n-1]$ との畳み込みは1サンプル遅延なので $y[n]=x[n]-x[n-1]$。$y[n]=\{1,\,1,\,1,\,1,\,-4\}$($n=0\sim4$)。隣どうしの差をとる<b>差分器</b>(微分に相当、高域を強調する)。</div>
+</div>
+<div class="exercise">
+    <div class="q">$h[n]=\left(\tfrac12\right)^n u[n]$ のシステムは (a) 因果的か (b) 安定か。$\sum|h[n]|$ を計算して答えよ。</div>
+    <div class="ans">(a) $n\lt0$ で $h[n]=0$ なので因果的。(b) $\sum_{n=0}^{\infty}\left(\tfrac12\right)^n=\dfrac{1}{1-\frac12}=2\lt\infty$ なので安定。</div>
+</div>
+<div class="exercise">
+    <div class="q">$h_1[n]=\{1,\,1\}$ と $h_2[n]=\{1,\,-1\}$ を縦続接続した。全体のインパルス応答を求めよ。</div>
+    <div class="ans">$h[n]=h_1[n]*h_2[n]=\{1\cdot1,\ 1\cdot(-1)+1\cdot1,\ 1\cdot(-1)\}=\{1,\,0,\,-1\}$。つまり $y[n]=x[n]-x[n-2]$。</div>
+</div>
+
+<nav class="pn">
+    <a href="./01-signals.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./03-fourier.html">次のページへ →</a>
+</nav>
+</main>
+</body>
+</html>

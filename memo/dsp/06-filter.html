@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6. 周波数特性とデジタルフィルタ — デジタル信号処理ノート</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+<script src="https://tikzjax.com/v1/tikzjax.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="./05-ztransform.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./07-simulator.html">次のページへ →</a>
+</nav>
+
+<h1>6. 周波数特性とデジタルフィルタ</h1>
+<p><span class="lecture">第11回</span><span class="lecture">第12回</span><span class="lecture">第13回</span><span class="lecture">第14回</span> ここまでの道具(畳み込み・フーリエ変換・Z変換)を全部使って、「欲しい周波数だけ通す」フィルタを設計・実装します。</p>
+
+<h2>6.1 システムの周波数特性</h2>
+<p>LTI システムに複素正弦波 $x[n]=e^{\jj\om n}$ を入れると、畳み込みの定義から</p>
+$$y[n]=\sum_k h[k]\,e^{\jj\omega(n-k)}=e^{\jj\omega n}\underbrace{\sum_k h[k]\,e^{-\jj\omega k}}_{\Hw}=\Hw\,e^{\jj\omega n}$$
+<div class="box-b"><span class="t">周波数応答</span>
+$$\Hw=\Hz\Big|_{z=e^{j\omega}}=\sum_n h[n]\,e^{-\jj\omega n}=\big|H(e^{j\omega})\big|\,e^{\jj\angle H(e^{j\omega})}$$
+<b>正弦波を入れると、同じ周波数の正弦波が出てくる。変わるのは振幅と位相だけ。</b>
+$$\cos(\omega_0n)\ \longrightarrow\ \big|H(e^{j\omega_0})\big|\cos\!\big(\omega_0n+\angle H(e^{j\omega_0})\big)$$
+</div>
+<div class="tw"><table>
+<tr><th>名前</th><th>式</th><th>意味</th></tr>
+<tr><td><span class="r">振幅特性</span>(ゲイン)</td><td>$|H(e^{j\omega})|$、dB 表示は $20\log_{10}|H|$</td><td>その周波数が何倍になるか</td></tr>
+<tr><td><span class="r">位相特性</span></td><td>$\angle H(e^{j\omega})$</td><td>その周波数が何ラジアンずれるか</td></tr>
+<tr><td>群遅延</td><td>$\tau(\omega)=-\dfrac{d}{d\omega}\angle H(e^{j\omega})$</td><td>その周波数付近の成分が何サンプル遅れるか</td></tr>
+</table></div>
+<p class="hint">dB の目安: $-3\,\text{dB}\approx\frac{1}{\sqrt2}$ 倍(電力が半分)、$-6\,\text{dB}\approx\frac12$ 倍、$-20\,\text{dB}=\frac1{10}$ 倍、$-40\,\text{dB}=\frac1{100}$ 倍。</p>
+
+<h3>例: 2点移動平均 $y[n]=\frac12(x[n]+x[n-1])$</h3>
+$$H(z)=\frac{1+z^{-1}}{2}\ \Longrightarrow\ H(e^{j\omega})=\frac{1+e^{-\jj\omega}}{2}=e^{-\jj\omega/2}\cos\frac{\omega}{2}$$
+<div class="tw"><table>
+<tr><th>$\omega$</th><th>$0$</th><th>$\pi/3$</th><th>$\pi/2$</th><th>$\pi$</th></tr>
+<tr><td>$|H|=\cos(\omega/2)$</td><td>$1$</td><td>$\frac{\sqrt3}{2}\approx0.87$</td><td>$\frac{1}{\sqrt2}\approx0.71$</td><td>$0$</td></tr>
+<tr><td>$\angle H=-\omega/2$</td><td>$0$</td><td>$-\pi/6$</td><td>$-\pi/4$</td><td>—</td></tr>
+</table></div>
+<p>低い周波数ほどよく通す<b>ローパスフィルタ</b>で、位相は $\omega$ に比例(<b>直線位相</b>、遅延 $0.5$ サンプル)です。</p>
+
+<h3>極・零点から特性を読む</h3>
+<div class="box-r"><span class="t">幾何学的な見方</span>
+$$\big|H(e^{j\omega})\big|=|b_0|\,\frac{\prod(\text{点 }e^{j\omega}\text{ から各零点までの距離})}{\prod(\text{点 }e^{j\omega}\text{ から各極までの距離})}$$
+単位円上を歩く点が<b>極に近づくとゲインが上がり、零点に近づくと下がる</b>。単位円上に零点があれば、その周波数は完全に遮断されます。(<a href="./05-ztransform.html">5章のシミュレータ</a>で確認できます。)
+</div>
+
+<h2>6.2 フィルタの分類</h2>
+<div class="tw"><table>
+<tr><th>種類</th><th>通す帯域</th><th>用途の例</th></tr>
+<tr><td>ローパス (LPF)</td><td>$0\le\omega\le\sy{wc}{\omega_c}$</td><td>雑音除去、平滑化、アンチエイリアス</td></tr>
+<tr><td>ハイパス (HPF)</td><td>$\sy{wc}{\omega_c}\le\omega\le\pi$</td><td>直流・ドリフト除去、エッジ検出</td></tr>
+<tr><td>バンドパス (BPF)</td><td>$\omega_1\le\omega\le\omega_2$</td><td>特定の周波数帯の抽出(通信、脳波解析)</td></tr>
+<tr><td>バンドストップ (BSF) / ノッチ</td><td>$\omega_1\sim\omega_2$ 以外</td><td>電源ノイズ ($50/60\,\text{Hz}$) 除去</td></tr>
+</table></div>
+<p>理想フィルタ(通過域で $1$、阻止域で $0$、境目が垂直)は、インパルス応答が無限長の sinc 関数になり実現できません。実際のフィルタは次の仕様で妥協点を決めます。</p>
+<ul>
+    <li><b>通過域リップル</b>: 通過域でのゲインの揺れ(例: $\pm0.5\,\text{dB}$)</li>
+    <li><b>阻止域減衰量</b>: 阻止域でどれだけ落とすか(例: $-60\,\text{dB}$)</li>
+    <li><b>遷移帯域幅</b>: 通過域と阻止域の間の幅。狭いほど次数が必要</li>
+</ul>
+
+<h2>6.3 FIR フィルタと IIR フィルタ</h2>
+<div class="tw"><table>
+<tr><th></th><th><span class="b">FIR</span>(有限インパルス応答)</th><th><span class="b">IIR</span>(無限インパルス応答)</th></tr>
+<tr><td>差分方程式</td><td>$y[n]=\sum_{k=0}^{M}b_k\,x[n-k]$</td><td>$y[n]=\sum b_k\,x[n-k]-\sum a_k\,y[n-k]$</td></tr>
+<tr><td>伝達関数</td><td>分子だけ(多項式)</td><td>分子 / 分母(有理関数)</td></tr>
+<tr><td>フィードバック</td><td>なし</td><td>あり</td></tr>
+<tr><td>安定性</td><td><span class="r">常に安定</span></td><td>極が単位円内のときのみ安定</td></tr>
+<tr><td>位相</td><td><span class="r">完全な直線位相にできる</span>(係数を対称に)</td><td>非線形位相(波形が歪む)</td></tr>
+<tr><td>必要な次数</td><td>高い(数十〜数百タップ)</td><td><span class="r">低い</span>(2〜8次で急峻)</td></tr>
+<tr><td>設計法</td><td>窓関数法、等リップル法 (Remez)</td><td>アナログ原型 + 双一次変換</td></tr>
+<tr><td>向いている用途</td><td>波形の形が大事(通信、計測、画像)</td><td>計算資源が厳しい、遅延を短くしたい(制御、オーディオ EQ)</td></tr>
+</table></div>
+
+<h3>FIR フィルタの構造</h3>
+<figure>
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,scale=1.05]
+\node (x) at (0,2) {$x[n]$};
+\node[draw,thick,minimum size=9mm] (d1) at (3,2) {$z^{-1}$};
+\node[draw,thick,minimum size=9mm] (d2) at (6,2) {$z^{-1}$};
+\draw[->,thick] (x) -- (d1);
+\draw[->,thick] (d1) -- (d2);
+\draw[thick] (d2) -- (7.5,2);
+\node[draw,circle,inner sep=1.5pt] (s1) at (4.5,0) {$+$};
+\node[draw,circle,inner sep=1.5pt] (s2) at (7.5,0) {$+$};
+\fill (1.5,2) circle (1.8pt);
+\fill (4.5,2) circle (1.8pt);
+\draw[->,thick] (1.5,2) -- (1.5,0) -- (s1);
+\draw[->,thick] (4.5,2) -- (s1);
+\draw[->,thick] (7.5,2) -- (s2);
+\draw[->,thick] (s1) -- (s2);
+\draw[->,thick] (s2) -- (9.2,0);
+\node at (9.8,0) {$y[n]$};
+\node[red] at (1.85,1.1) {$b_0$};
+\node[red] at (4.85,1.1) {$b_1$};
+\node[red] at (7.85,1.1) {$b_2$};
+\node[font=\scriptsize] at (4.5,2.35) {$x[n-1]$};
+\node[font=\scriptsize] at (7.5,2.35) {$x[n-2]$};
+\end{tikzpicture}
+</script>
+<figcaption>図: 3タップ FIR フィルタ(直接形)$y[n]=b_0x[n]+b_1x[n-1]+b_2x[n-2]$。遅延素子 $z^{-1}$ で過去の入力を取り出し、係数を掛けて足す。畳み込みそのもの。</figcaption>
+</figure>
+<div class="box-b"><span class="t">直線位相の条件</span>
+係数が左右対称 $h[n]=h[M-n]$ なら、位相は $\angle H=-\dfrac{M}{2}\omega$(直線)、群遅延はすべての周波数で $\dfrac{M}{2}$ サンプル。<b>全周波数が同じだけ遅れるので波形の形が崩れません。</b>
+</div>
+
+<h2>6.4 FIR フィルタの設計(窓関数法)</h2>
+<div class="bd">
+    <span class="blk">① 理想特性を決める<br><small>例: カットオフ $\sy{wc}{\omega_c}$ の LPF</small></span>
+    <span class="arr"></span>
+    <span class="blk">② 逆 DTFT で<br>$h_d[n]$ を求める<br><small>無限長の sinc</small></span>
+    <span class="arr"></span>
+    <span class="blk red">③ 中心を $M/2$ に<br>ずらして因果的に</span>
+    <span class="arr"></span>
+    <span class="blk blue">④ 窓 $\wn$ を掛けて<br>$M+1$ 個に打ち切る</span>
+</div>
+$$h[n]=\underbrace{\frac{\sin\!\big(\sy{wc}{\omega_c}(n-\frac M2)\big)}{\pi\,(n-\frac M2)}}_{\text{理想 LPF をずらしたもの}}\cdot\,\wn\qquad(n=0,1,\dots,\sy{M}{M}),\qquad h\!\left[\tfrac M2\right]=\frac{\omega_c}{\pi}$$
+<ul>
+    <li>ただ打ち切る(矩形窓)と、阻止域の減衰は約 $-21\,\text{dB}$ しか取れず、通過域の端にリップル(ギブス現象)が残る。</li>
+    <li>ハミング窓なら約 $-53\,\text{dB}$、ブラックマン窓なら約 $-74\,\text{dB}$。代わりに遷移帯域が広がる。</li>
+    <li>遷移帯域幅はタップ数に反比例。ハミング窓では $\Delta\omega\approx\dfrac{6.6\pi}{M}$ が目安。</li>
+</ul>
+
+<h2>6.5 IIR フィルタの設計(双一次変換)</h2>
+<p>歴史の長いアナログフィルタ(バタワース、チェビシェフ、楕円)の伝達関数 $H_a(s)$ を、変数変換でデジタルに持ち込みます。</p>
+<div class="box-b"><span class="t">双一次変換</span>
+$$\sy{s}{s}=\frac{2}{\Ts}\cdot\frac{1-z^{-1}}{1+z^{-1}}$$
+$s$ 平面の左半面(アナログの安定領域)が $z$ 平面の単位円の内側にちょうど写るので、<b>安定なアナログフィルタは必ず安定なデジタルフィルタになります</b>。エイリアシングも起きません。
+</div>
+<div class="box-r"><span class="t">周波数の歪み(ワーピング)とプリワーピング</span>
+$$\Om=\frac{2}{\Ts}\tan\frac{\om}{2}$$
+アナログの無限の周波数軸を $0\sim\pi$ に押し込むため、周波数の対応が非線形になります。設計時は、デジタルで欲しいカットオフ $\omega_c$ からこの式で<b>先にアナログのカットオフ $\Omega_c$ を逆算</b>(プリワーピング)してからアナログフィルタを設計します。
+</div>
+<div class="tw"><table>
+<tr><th>アナログ原型</th><th>通過域</th><th>阻止域</th><th>特徴</th></tr>
+<tr><td>バタワース</td><td>平坦</td><td>単調減少</td><td>最大平坦。迷ったらこれ</td></tr>
+<tr><td>チェビシェフ I 型</td><td>リップルあり</td><td>単調減少</td><td>同じ次数でバタワースより急峻</td></tr>
+<tr><td>チェビシェフ II 型</td><td>平坦</td><td>リップルあり</td><td>通過域を平坦に保ちつつ急峻</td></tr>
+<tr><td>楕円 (Cauer)</td><td>リップルあり</td><td>リップルあり</td><td>最も急峻。位相は最も悪い</td></tr>
+</table></div>
+<p><b>手計算の例</b>: 1次アナログ LPF $H_a(s)=\dfrac{\Omega_c}{s+\Omega_c}$ を、デジタルのカットオフ $\omega_c=\pi/2$ で設計する。プリワーピングより $\Omega_c=\dfrac{2}{T_s}\tan\dfrac{\pi}{4}=\dfrac{2}{T_s}$。双一次変換を代入すると</p>
+$$H(z)=\frac{\frac{2}{T_s}}{\frac{2}{T_s}\frac{1-z^{-1}}{1+z^{-1}}+\frac{2}{T_s}}=\frac{1+z^{-1}}{(1-z^{-1})+(1+z^{-1})}=\frac{1+z^{-1}}{2}$$
+<p>なんと2点移動平均になります。確かに $\omega=\pi/2$ で $|H|=\frac{1}{\sqrt2}$($-3\,\text{dB}$)です。</p>
+
+<h2>6.6 実務コーディング</h2>
+<h3>FIR フィルタの設計と適用</h3>
+<pre><code>import numpy as np
+from scipy import signal
+
+fs = 8000
+<span class="cm"># 101 タップ、カットオフ 1 kHz のローパス(ハミング窓)。fs を渡すと Hz で指定できる</span>
+h = signal.firwin(numtaps=101, cutoff=1000, window='hamming', fs=fs)
+
+w, H = signal.freqz(h, worN=2048, fs=fs)       <span class="cm"># 設計したら必ず特性を確認する</span>
+gain_dB = 20 * np.log10(np.abs(H) + 1e-12)
+
+y = signal.lfilter(h, 1.0, x)                  <span class="cm"># 適用。出力は (101-1)/2 = 50 サンプル遅れる</span>
+y_aligned = y[50:]                             <span class="cm"># 遅延を補正して元信号と位置を合わせる</span>
+
+<span class="cm"># ハイパス: pass_zero=False。バンドパス: cutoff=[f1, f2], pass_zero=False</span>
+h_hp = signal.firwin(101, 1000, pass_zero=False, fs=fs)   <span class="cm"># HPF/BSF のタップ数は奇数にする</span></code></pre>
+
+<h3>IIR フィルタの設計と適用</h3>
+<pre><code><span class="cm"># 4次バタワース LPF。必ず output='sos'(2次セクション形式)で受け取る</span>
+sos = signal.butter(N=4, Wn=1000, btype='low', fs=fs, output='sos')
+
+y  = signal.sosfilt(sos, x)          <span class="cm"># 因果的な適用(リアルタイム向き。位相歪みあり)</span>
+y0 = signal.sosfiltfilt(sos, x)      <span class="cm"># 順方向 + 逆方向に2回掛ける → 位相歪みゼロ(オフライン専用)</span>
+
+w, H = signal.sosfreqz(sos, worN=2048, fs=fs)
+
+<span class="cm"># 50 Hz の電源ノイズだけ除去するノッチフィルタ</span>
+b, a = signal.iirnotch(w0=50, Q=30, fs=fs)</code></pre>
+<div class="box-b"><span class="t">実務の鉄則</span>
+<ul>
+    <li><b>IIR は SOS で持つ</b>。<code>b, a</code> 形式の高次 IIR は係数の丸め誤差で特性が壊れる・不安定になる。</li>
+    <li><b>設計したら <code>freqz</code> で確認</b>。カットオフの単位の間違い(Hz なのか、ナイキスト周波数で正規化した $0\sim1$ なのか)が最も多いバグ。<code>fs=</code> を渡せば Hz で統一できる。</li>
+    <li><b><code>filtfilt</code> は因果的でない</b>(未来のデータを使う)。オフライン解析では便利だが、リアルタイム処理や「イベント前に応答が出てはいけない」解析では使えない。減衰量は2倍(dB)になる。</li>
+    <li><b>フィルタの立ち上がり</b>: 先頭のサンプルは過渡応答。捨てるか、<code>sosfilt_zi</code> で初期状態を設定する。</li>
+    <li><b>カットオフが $\fs$ に比べて極端に低い</b>(例: $\fs=48\,\text{kHz}$ で $5\,\text{Hz}$)と極が $z=1$ に密集して精度が落ちる。先にダウンサンプリングする。</li>
+</ul>
+</div>
+
+<h3>組み込み実装: 双2次 (biquad) フィルタ</h3>
+<p>IIR フィルタは2次のセクションを直列につないで実装します。1セクションは次の形(転置直接形 II)が定番で、状態変数は2個だけです。</p>
+<pre><code><span class="cm">/* C: biquad 1段 (Transposed Direct Form II)
+   H(z) = (b0 + b1 z^-1 + b2 z^-2) / (1 + a1 z^-1 + a2 z^-2) */</span>
+typedef struct { float b0, b1, b2, a1, a2;  float s1, s2; } Biquad;
+
+static inline float biquad_process(Biquad *q, float x) {
+    float y = q-&gt;b0 * x + q-&gt;s1;
+    q-&gt;s1   = q-&gt;b1 * x - q-&gt;a1 * y + q-&gt;s2;   <span class="cm">/* a の符号はマイナス */</span>
+    q-&gt;s2   = q-&gt;b2 * x - q-&gt;a2 * y;
+    return y;
+}
+<span class="cm">/* SciPy の sos の各行 [b0, b1, b2, 1, a1, a2] をそのまま係数に使える。
+   高次フィルタは biquad_process を段数ぶん直列に呼ぶ。 */</span></code></pre>
+<div class="box-r"><span class="t">固定小数点で実装するとき</span>
+<ul>
+    <li>係数を Q15($-1\sim1$ を 16 ビットで表現)などに量子化すると極が動く。量子化後の係数で特性と安定性を再確認する。</li>
+    <li>IIR の係数は $|a_1|\lt2$ まで取り得るので、Q14 にするか係数を半分にして2回足す。</li>
+    <li>積和の途中結果は 32 ビット以上のアキュムレータで持ち、最後に飽和処理(クリップ)してから 16 ビットに戻す。ラップアラウンドさせない。</li>
+</ul>
+</div>
+
+<h2>6.7 デジタル信号処理の応用</h2>
+<div class="tw"><table>
+<tr><th>分野</th><th>使われている技術</th></tr>
+<tr><td>音声・音響</td><td>イコライザ (biquad の縦続)、ノイズキャンセリング(適応フィルタ)、残響付加(長いインパルス応答との畳み込み)、MP3 / AAC(STFT に近い変換 + 量子化)</td></tr>
+<tr><td>画像</td><td>ぼかし・エッジ検出(2次元畳み込み)、JPEG(離散コサイン変換 = DFT の親戚)、リサイズ時のアンチエイリアス</td></tr>
+<tr><td>通信</td><td>OFDM(Wi-Fi / 5G は IFFT で送信、FFT で受信)、変調・復調、等化器、誤り訂正の前段のマッチドフィルタ</td></tr>
+<tr><td>計測・制御</td><td>センサ値の平滑化、振動解析 (FFT)、PID 制御器の離散化(双一次変換)</td></tr>
+<tr><td>医療</td><td>心電図の電源ノイズ除去(ノッチ)、脳波の帯域抽出 (BPF)、MRI・CT の画像再構成(フーリエ変換)</td></tr>
+<tr><td>機械学習</td><td>音声認識の前処理(メルスペクトログラム = STFT + フィルタバンク)、畳み込みニューラルネットワーク</td></tr>
+</table></div>
+
+<h2>練習問題</h2>
+<div class="exercise">
+    <div class="q">$y[n]=\dfrac12\big(x[n]-x[n-1]\big)$ の周波数応答 $H(e^{j\omega})$ を求め、$\omega=0,\ \pi/2,\ \pi$ での振幅を計算せよ。何フィルタか。</div>
+    <div class="ans">$H(e^{j\omega})=\dfrac{1-e^{-j\omega}}{2}=e^{-j\omega/2}\cdot\dfrac{e^{j\omega/2}-e^{-j\omega/2}}{2}=j\,e^{-j\omega/2}\sin\dfrac{\omega}{2}$。振幅は $\left|\sin\frac{\omega}{2}\right|$ で、$\omega=0$ で $0$、$\pi/2$ で $\frac{1}{\sqrt2}\approx0.71$、$\pi$ で $1$。直流を遮断し高域を通す<b>ハイパスフィルタ</b>。</div>
+</div>
+<div class="exercise" data-gen="zfir"></div>
+<div class="exercise">
+    <div class="q">3点移動平均 $h[n]=\left\{\frac13,\frac13,\frac13\right\}$ について、(a) 直線位相か (b) 群遅延は何サンプルか (c) 振幅が $0$ になる周波数 $\omega$ を求めよ。</div>
+    <div class="ans">(a) 係数が対称なので直線位相。(b) $M/2=2/2=1$ サンプル。(c) $H(e^{j\omega})=\frac13\left(1+e^{-j\omega}+e^{-j2\omega}\right)=\frac13e^{-j\omega}(1+2\cos\omega)$。$1+2\cos\omega=0$ より $\cos\omega=-\frac12$、$\omega=\dfrac{2\pi}{3}$。(周期3サンプルの正弦波は3点平均すると消える。)</div>
+</div>
+<div class="exercise">
+    <div class="q">$f_s=8\,\text{kHz}$ のシステムで $y[n]=x[n]+x[n-2]$ というフィルタを使った。完全に除去される周波数は何 Hz か。</div>
+    <div class="ans">$H(z)=1+z^{-2}$。零点は $z^2=-1$ より $z=\pm j$、すなわち $\omega=\pi/2$。$f=\dfrac{\omega}{2\pi}f_s=\dfrac{1}{4}\times8000=2000\,\text{Hz}$ が完全に除去される(ノッチ)。</div>
+</div>
+<div class="exercise">
+    <div class="q">$H(z)=\dfrac{1}{1-\frac12z^{-1}}$ の $\omega=0$ と $\omega=\pi$ でのゲインを求めよ。LPF か HPF か。</div>
+    <div class="ans">$\omega=0$($z=1$): $\dfrac{1}{1-\frac12}=2$。$\omega=\pi$($z=-1$): $\dfrac{1}{1+\frac12}=\dfrac23$。低域のゲインが大きいので LPF。極 $z=\frac12$ が $z=1$(直流)に近い側にあることからも分かる。</div>
+</div>
+
+<nav class="pn">
+    <a href="./05-ztransform.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./07-simulator.html">次のページへ →</a>
+</nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4. 離散フーリエ変換 (DFT / FFT) — デジタル信号処理ノート</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+<script src="https://tikzjax.com/v1/tikzjax.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="./03-fourier.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./05-ztransform.html">次のページへ →</a>
+</nav>
+
+<h1>4. 離散フーリエ変換 (DFT / FFT)</h1>
+<p><span class="lecture">第6回</span><span class="lecture">第7回</span><span class="lecture">第8回</span> DTFT は無限個のサンプルと連続な $\om$ を使うので計算機では計算できません。有限個・離散にしたものが DFT で、実務で「フーリエ変換する」と言えばほぼこれ(FFT)のことです。</p>
+
+<h2>4.1 DFT の定義</h2>
+<div class="box-b"><span class="t">離散フーリエ変換 (DFT) と逆変換 (IDFT)</span>
+$$\Xk=\sum_{\nn=0}^{\NN-1}x[n]\,e^{-\jj\frac{2\pi}{N}\kf n}\quad(\kf=0,1,\dots,N-1),\qquad
+x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]\,e^{\jj\frac{2\pi}{N}kn}$$
+$N$ 個の数 $\xn$ から $N$ 個の複素数 $\Xk$ を作ります。違いは指数の符号と $\dfrac1N$ だけ。
+</div>
+<p>回転因子 $\WN=e^{-\jj2\pi/N}$ を使うと $X[k]=\sum_n x[n]\,W_N^{kn}$ と短く書けます。</p>
+
+<h3>DTFT との関係</h3>
+<div class="box-r"><span class="t">DFT は DTFT を $N$ 等分点でサンプルしたもの</span>
+$$X[k]=X(e^{j\omega})\Big|_{\omega=2\pi k/N}$$
+周波数軸(単位円1周)を $N$ 等分した点 $\omega_k=2\pi k/N$ での値だけを計算しています。
+</div>
+<figure>
+<script type="text/tikz">
+\begin{tikzpicture}[scale=1.7]
+\draw[->] (-1.6,0)--(1.8,0) node[right]{$\mathrm{Re}$};
+\draw[->] (0,-1.5)--(0,1.7) node[above]{$\mathrm{Im}$};
+\draw[thick] (0,0) circle (1);
+\foreach \k in {0,...,7} {
+  \fill[blue] ({cos(45*\k)},{sin(45*\k)}) circle (1.8pt);
+  \node[blue,font=\scriptsize] at ({1.3*cos(45*\k)},{1.25*sin(45*\k)+0.1}) {$k=\k$};
+}
+\draw[red,thick,->] (0.45,0) arc (0:45:0.45);
+\node[red,font=\scriptsize] at (0.62,0.22) {$\frac{2\pi}{N}$};
+\end{tikzpicture}
+</script>
+<figcaption>図: $N=8$ のとき。単位円上の8点 $e^{j2\pi k/N}$ が DFT の周波数。$k=4$($\omega=\pi$)がナイキスト周波数、$k=5,6,7$ は負の周波数に相当。</figcaption>
+</figure>
+
+<h2>4.2 $k$ 番目は何 Hz か</h2>
+<div class="box-b"><span class="t">周波数ビンと分解能</span>
+$$f_k=\kf\cdot\frac{\fs}{\NN},\qquad \Delta f=\frac{\fs}{N}=\frac{1}{N\Ts}=\frac{1}{\text{観測時間}}$$
+<b>周波数分解能は観測時間の逆数</b>で決まります。$1\,\text{Hz}$ の違いを見分けたければ $1$ 秒以上観測する必要があります。
+</div>
+<div class="tw"><table>
+<tr><th>$k$</th><th>意味</th></tr>
+<tr><td>$k=0$</td><td>直流成分。$X[0]=\sum x[n]$(平均値の $N$ 倍)</td></tr>
+<tr><td>$1\le k\lt N/2$</td><td>正の周波数 $k\fs/N$</td></tr>
+<tr><td>$k=N/2$</td><td>ナイキスト周波数 $\fs/2$</td></tr>
+<tr><td>$N/2\lt k\le N-1$</td><td>負の周波数 $(k-N)\fs/N$。実数信号では $X[N-k]=\cj{X[k]}$ なので新しい情報はない</td></tr>
+</table></div>
+<div class="box-r"><span class="t">実数信号の対称性</span>
+$x[n]$ が実数なら $X[N-k]=\cj{X[k]}$(複素共役)。振幅 $|X[k]|$ は $k=N/2$ を中心に左右対称になるので、<b>$k=0\sim N/2$ の半分だけ見れば十分</b>です。
+</div>
+
+<h2>4.3 手計算の例($N=4$)</h2>
+<p>$N=4$ では $W_4=e^{-\jj\pi/2}=-\jj$ なので、掛ける数は $1,\,-\jj,\,-1,\,\jj$ の4種類だけです。行列で書くと(太字はベクトル・行列)</p>
+$$\vb{X}=\vb{W}\vb{x}:\qquad
+\begin{bmatrix}X[0]\\X[1]\\X[2]\\X[3]\end{bmatrix}=
+\begin{bmatrix}1&1&1&1\\1&-j&-1&j\\1&-1&1&-1\\1&j&-1&-j\end{bmatrix}
+\begin{bmatrix}x[0]\\x[1]\\x[2]\\x[3]\end{bmatrix}$$
+<p>例: $x[n]=\{1,\,2,\,3,\,4\}$</p>
+$$\begin{aligned}
+X[0]&=1+2+3+4=10\\
+X[1]&=1-2\jj-3+4\jj=-2+\jj2\\
+X[2]&=1-2+3-4=-2\\
+X[3]&=1+2\jj-3-4\jj=-2-\jj2\ \ (=\cj{X[1]})
+\end{aligned}$$
+
+<h3>DFT の暗黙の前提: 周期性</h3>
+<div class="box-r"><span class="t">DFT は信号が周期 $N$ で繰り返すと思っている</span>
+IDFT の式で $n$ を $n+N$ に変えても同じ値になります。つまり DFT は、切り出した $N$ サンプルが<b>永遠に繰り返される周期信号</b> $\tilde x[n]$ を解析しています。これが後で出てくる「漏れ」の原因です。また、DFT での畳み込み定理は<b>巡回畳み込み</b>(はみ出した分が先頭に回り込む)になります。
+</div>
+
+<h2>4.4 高速フーリエ変換 (FFT)</h2>
+<p>定義どおり計算すると掛け算が $N^2$ 回必要です。FFT は<b>結果は DFT とまったく同じ</b>で、計算の順序を工夫して $N\log_2N$ 回に減らすアルゴリズムです。</p>
+<div class="box-b"><span class="t">FFT の原理(分割統治)</span>
+偶数番目 $x[2m]$ と奇数番目 $x[2m+1]$ に分けると、$N$ 点 DFT は<b>2つの $N/2$ 点 DFT</b> $E[k]$、$O[k]$ から作れます。
+$$X[k]=E[k]+W_N^{k}\,O[k],\qquad X[k+N/2]=E[k]-W_N^{k}\,O[k]\qquad(k=0,\dots,N/2-1)$$
+この「足す・引く」のペアを<b>バタフライ演算</b>と呼びます。半分に分ける操作を $\log_2N$ 回繰り返すので、計算量は $O(N\log N)$。
+</div>
+<div class="tw"><table>
+<tr><th>$N$</th><th>DFT 直接計算 $N^2$</th><th>FFT $N\log_2N$</th><th>倍率</th></tr>
+<tr><td>$8$</td><td>$64$</td><td>$24$</td><td>約 $2.7$ 倍</td></tr>
+<tr><td>$1024$</td><td>約 $10^6$</td><td>約 $10^4$</td><td>約 $100$ 倍</td></tr>
+<tr><td>$2^{20}\approx10^6$</td><td>約 $10^{12}$</td><td>約 $2\times10^7$</td><td>約 $5$ 万倍</td></tr>
+</table></div>
+<p>なぜ後半が引き算になるか: $W_N^{k+N/2}=W_N^{k}\cdot e^{-\jj\pi}=-W_N^{k}$ だからです。</p>
+
+<h2>4.5 窓かけとスペクトル漏れ</h2>
+<p>長い信号から $N$ サンプルを切り出すことは、<b>矩形窓</b> $\wn$ を掛けることと同じです。時間領域の積は周波数領域の畳み込みなので、本来1本の線スペクトルが窓のスペクトルの形に広がります。</p>
+<div class="box-r"><span class="t">スペクトル漏れ (leakage)</span>
+切り出した区間に正弦波が<b>ちょうど整数周期</b>入っていれば、スペクトルは1本の線になります。整数周期でないと、周期的に繰り返したとき継ぎ目に不連続ができ、周囲のビンにエネルギーが漏れます。両端をなめらかに $0$ に落とす窓関数を掛けると、漏れ(サイドローブ)を抑えられます。
+</div>
+<div class="tw"><table>
+<tr><th>窓</th><th>式($n=0,\dots,N-1$)</th><th>メインローブ幅</th><th>最大サイドローブ</th><th>使いどころ</th></tr>
+<tr><td>矩形</td><td>$1$</td><td>$4\pi/N$(最も狭い)</td><td>$-13\,\text{dB}$</td><td>整数周期ぴったりの信号、過渡信号</td></tr>
+<tr><td><span class="r">ハン</span></td><td>$0.5-0.5\cos\dfrac{2\pi n}{N-1}$</td><td>$8\pi/N$</td><td>$-31\,\text{dB}$</td><td>汎用。迷ったらこれ</td></tr>
+<tr><td>ハミング</td><td>$0.54-0.46\cos\dfrac{2\pi n}{N-1}$</td><td>$8\pi/N$</td><td>$-43\,\text{dB}$</td><td>FIR フィルタ設計</td></tr>
+<tr><td>ブラックマン</td><td>$0.42-0.5\cos\dfrac{2\pi n}{N-1}+0.08\cos\dfrac{4\pi n}{N-1}$</td><td>$12\pi/N$</td><td>$-58\,\text{dB}$</td><td>小さい成分を大きい成分の隣で見たいとき</td></tr>
+</table></div>
+<div class="box-b"><span class="t">窓選びのトレードオフ</span>
+<b>メインローブが狭い(近い周波数を分離できる)</b>ことと<b>サイドローブが低い(漏れが少ない)</b>ことは両立しません。両方を良くする唯一の方法は $N$ を増やす(長く観測する)ことです。
+</div>
+
+<h2>4.6 時間周波数解析 (STFT)</h2>
+<p>音声や音楽のように周波数成分が時間とともに変わる信号は、全体を1回 FFT しても「いつ鳴ったか」が分かりません。短い窓をずらしながら FFT を繰り返すのが<b>短時間フーリエ変換 (STFT)</b>で、その振幅を色で描いたものが<b>スペクトログラム</b>です。</p>
+<div class="bd">
+    <span class="arr"><i>$\xn$</i></span>
+    <span class="blk">フレームに分割<br><small>ホップ長 $H$ ずつずらす</small></span>
+    <span class="arr"></span>
+    <span class="blk red">窓 $\wn$ を掛ける</span>
+    <span class="arr"></span>
+    <span class="blk blue">FFT</span>
+    <span class="arr"><i>$X[m,k]$</i></span>
+</div>
+<div class="box-r"><span class="t">時間分解能と周波数分解能のトレードオフ</span>
+窓長 $N$ を長くすると $\Delta f=\fs/N$ は細かくなるが、時間方向は $N\Ts$ の幅でぼやける。両方を同時に細かくすることは原理的にできません(不確定性原理)。音声では $20\sim30\,\text{ms}$ の窓がよく使われます。
+</div>
+
+<h2>4.7 実務コーディング</h2>
+<h3>基本: 振幅スペクトルを正しく求める</h3>
+<pre><code>import numpy as np
+
+fs = 8000; N = 1024
+n  = np.arange(N)
+x  = 1.0*np.cos(2*np.pi*1000*n/fs) + 0.5*np.cos(2*np.pi*2500*n/fs)
+
+w  = np.hanning(N)                      <span class="cm"># 窓関数</span>
+X  = np.fft.rfft(x * w)                 <span class="cm"># 実数信号専用。k = 0..N/2 の N/2+1 個だけ返す</span>
+f  = np.fft.rfftfreq(N, d=1/fs)         <span class="cm"># 各ビンの周波数 [Hz]。自分で k*fs/N を書くより安全</span>
+
+amp = np.abs(X) * 2 / np.sum(w)         <span class="cm"># 片側振幅スペクトル(窓の減衰を補正)</span>
+amp[0] /= 2                             <span class="cm"># 直流は 2 倍しない(偶数 N なら amp[-1] も)</span>
+dB  = 20 * np.log10(amp + 1e-12)        <span class="cm"># log(0) を避けるため微小値を足す</span>
+
+print(f[np.argmax(amp)], amp.max())     <span class="cm"># ≈ 1000.0 Hz, ≈ 1.0</span></code></pre>
+<div class="box-b"><span class="t">スケーリング早見表(一番間違えやすい)</span>
+<ul>
+    <li><code>np.fft.fft</code> は<b>正規化しない</b>(順変換に $1/N$ なし、逆変換に $1/N$ あり)。振幅 $A$ の正弦波は $|X[k]|=AN/2$ として現れる。</li>
+    <li>元の振幅に戻すには <b>$2/N$ 倍</b>(負の周波数側と半分ずつに分かれているので2倍)。窓を掛けたら $N$ の代わりに $\sum w[n]$ で割る。</li>
+    <li>パワースペクトル密度が欲しいときは自分で計算せず <code>scipy.signal.welch</code> を使う。</li>
+</ul>
+</div>
+
+<h3>よくある誤解と注意</h3>
+<div class="tw"><table>
+<tr><th>項目</th><th>正しい理解</th></tr>
+<tr><td><b>ゼロパディング</b><br><code>np.fft.fft(x, n=4096)</code></td><td>スペクトルの表示が滑らかになる(DTFT を細かくサンプルする)だけで、<b>分解能は上がらない</b>。近接した2つの周波数を分離できるかは元の観測長で決まる。</td></tr>
+<tr><td><b>$N$ は2のべき乗?</b></td><td>現在のライブラリは任意の $N$ で高速。ただし大きな素数は遅い。<code>scipy.fft.next_fast_len(N)</code> で速い長さを求められる。</td></tr>
+<tr><td><b><code>fftshift</code></b></td><td><code>fft</code> の出力は $[0,\dots,\fs/2,\,-\fs/2,\dots]$ の順。プロット用に負の周波数を左に並べ替えるのが <code>np.fft.fftshift</code>。<code>fftfreq</code> にも同じ操作をする。</td></tr>
+<tr><td><b>位相</b></td><td><code>np.angle(X)</code>。振幅がほぼ 0 のビンの位相は雑音なので意味がない。<code>np.unwrap</code> で $2\pi$ の飛びを除く。</td></tr>
+<tr><td><b>巡回畳み込み</b></td><td><code>ifft(fft(x) * fft(h))</code> は巡回畳み込み。普通の畳み込みにしたければ両方を長さ $L+M-1$ 以上にゼロパディングする(<code>fftconvolve</code> はこれを自動でやる)。</td></tr>
+<tr><td><b>精度</b></td><td><code>np.fft</code> は常に <code>complex128</code> を返す。<code>float32</code> のまま計算したいなら <code>scipy.fft</code> を使う。</td></tr>
+</table></div>
+
+<h3>FFT の中身(再帰版。動作原理の理解用)</h3>
+<pre><code>def fft_recursive(x):
+    """N は 2 のべき乗。結果は np.fft.fft と一致する"""
+    N = len(x)
+    if N == 1:
+        return np.asarray(x, dtype=complex)
+    E = fft_recursive(x[0::2])                 <span class="cm"># 偶数番目の N/2 点 DFT</span>
+    O = fft_recursive(x[1::2])                 <span class="cm"># 奇数番目の N/2 点 DFT</span>
+    W = np.exp(-2j * np.pi * np.arange(N // 2) / N)   <span class="cm"># 回転因子 W_N^k</span>
+    return np.concatenate([E + W * O,          <span class="cm"># X[k]</span>
+                           E - W * O])         <span class="cm"># X[k + N/2]  ← バタフライ</span>
+
+x = np.array([1, 2, 3, 4])
+print(fft_recursive(x))        <span class="cm"># [10.+0.j -2.+2.j -2.+0.j -2.-2.j]</span></code></pre>
+
+<h3>スペクトログラム</h3>
+<pre><code>from scipy import signal
+
+f, t, Z = signal.stft(x, fs=fs, window='hann', nperseg=256, noverlap=192)
+S_dB = 20 * np.log10(np.abs(Z) + 1e-12)     <span class="cm"># 形状: (周波数ビン数, フレーム数)</span>
+<span class="cm"># plt.pcolormesh(t, f, S_dB)  で描画</span>
+
+<span class="cm"># 加工して戻す(ノイズ除去など)。窓とオーバーラップが COLA 条件を満たす必要がある</span>
+_, y = signal.istft(Z, fs=fs, window='hann', nperseg=256, noverlap=192)</code></pre>
+<p class="hint"><code>nperseg</code> が窓長 $N$、<code>nperseg - noverlap</code> がホップ長。ハン窓ではオーバーラップ 50% か 75% が定番です。</p>
+
+<h2>練習問題</h2>
+<div class="exercise" data-gen="dft"></div>
+<div class="exercise" data-gen="bin"></div>
+<div class="exercise">
+    <div class="q">$N=4$ で $x[n]=\cos\left(\dfrac{\pi}{2}n\right)=\{1,\,0,\,-1,\,0\}$ の DFT を求めよ。結果が $k=1$ と $k=3$ にだけ現れる理由も述べよ。</div>
+    <div class="ans">$X[0]=0$、$X[1]=1-(-1)=2$、$X[2]=1+(-1)=0$、$X[3]=2$。$\cos\theta=\frac12(e^{j\theta}+e^{-j\theta})$ なので、正の周波数 $\omega=\pi/2$($k=1$)と負の周波数 $-\pi/2$($k=3$)に振幅 $\frac12$ ずつ分かれ、それぞれ $N$ 倍されて $\frac12\times4=2$ になる。</div>
+</div>
+<div class="exercise">
+    <div class="q">$N=8$ の DFT を (a) 定義どおり (b) FFT で計算するとき、複素数の掛け算の回数の目安をそれぞれ求めよ。</div>
+    <div class="ans">(a) $N^2=64$ 回。(b) $N\log_2N=8\times3=24$ 回の規模(バタフライ1個につき掛け算は1回なので、厳密には $\frac N2\log_2N=12$ 回)。</div>
+</div>
+<div class="exercise">
+    <div class="q">$f_s=1000\,\text{Hz}$ で、$100\,\text{Hz}$ と $102\,\text{Hz}$ の2つの正弦波を区別したい。最低何サンプル必要か。観測時間は何秒か。</div>
+    <div class="ans">分解能 $\Delta f=f_s/N\le2\,\text{Hz}$ が必要なので $N\ge1000/2=500$ サンプル、観測時間は $0.5$ 秒以上。(窓関数を使うとメインローブが広がるので、実際にはその2倍程度ほしい。)</div>
+</div>
+
+<nav class="pn">
+    <a href="./03-fourier.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./05-ztransform.html">次のページへ →</a>
+</nav>
+</main>
+</body>
+</html>

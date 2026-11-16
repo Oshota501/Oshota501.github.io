@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1. 離散時間信号とシステム — デジタル信号処理ノート</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+<script src="https://tikzjax.com/v1/tikzjax.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="./index.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./02-convolution.html">次のページへ →</a>
+</nav>
+
+<h1>1. 離散時間信号とシステム</h1>
+<p><span class="lecture">第1回</span><span class="lecture">オンデマンド回</span> デジタル信号処理の全体像と、以降すべての土台になる「信号」と「システム」の言葉を整理します。</p>
+
+<h2>1.1 デジタル信号処理の全体像</h2>
+<p>マイクやセンサから来るアナログ信号 $\xt$ を、数値の列 $\xn$ に変えてから計算で加工し、必要ならアナログに戻します。</p>
+<div class="bd">
+    <span class="arr"><i>$\xt$</i></span>
+    <span class="blk">アンチエイリアス<br>フィルタ (LPF)</span>
+    <span class="arr"></span>
+    <span class="blk red">A/D 変換<br><small>標本化 + 量子化</small></span>
+    <span class="arr"><i>$\xn$</i></span>
+    <span class="blk blue">デジタル<br>信号処理</span>
+    <span class="arr"><i>$\yn$</i></span>
+    <span class="blk red">D/A 変換</span>
+    <span class="arr"></span>
+    <span class="blk">平滑化<br>フィルタ (LPF)</span>
+    <span class="arr"><i>$y(t)$</i></span>
+</div>
+<div class="tw"><table>
+<tr><th>種類</th><th>時間</th><th>振幅</th><th>書き方</th></tr>
+<tr><td>アナログ信号</td><td>連続</td><td>連続</td><td>$\xt$</td></tr>
+<tr><td><span class="r">離散時間信号</span></td><td>離散</td><td>連続</td><td>$\xn$</td></tr>
+<tr><td><span class="r">デジタル信号</span></td><td>離散</td><td>離散(量子化)</td><td>$\xn$(値が有限ビット)</td></tr>
+</table></div>
+<p>理論では主に「離散時間信号」(振幅は実数)を扱い、量子化の影響は別に考えます(→ <a href="./03-fourier.html">3章</a>)。</p>
+
+<h2>1.2 サンプリング(標本化)</h2>
+<div class="box-b"><span class="t">サンプリングの定義</span>
+$$\xn = x(\nn\,\Ts), \qquad \Ts = \frac{1}{\fs}$$
+連続信号を $\Ts$ 秒ごとに読み取った値が $\xn$。$\nn$ は整数です。
+</div>
+<figure>
+<script type="text/tikz">
+\begin{tikzpicture}[scale=0.95]
+\draw[->] (-0.3,0) -- (9.2,0) node[right] {$t$};
+\draw[->] (0,-1.7) -- (0,2.1);
+\draw[thick,domain=0:8.6,samples=90] plot (\x,{1.3*sin(\x*45)});
+\foreach \n in {0,...,8} {
+  \draw[blue,very thick] (\n,0) -- (\n,{1.3*sin(\n*45)});
+  \fill[blue] (\n,{1.3*sin(\n*45)}) circle (2.6pt);
+  \node[font=\scriptsize] at (\n,-1.95) {\n};
+}
+\node[font=\scriptsize] at (9.2,-1.95) {$n$};
+\draw[<->,red,thick] (1,1.75) -- (2,1.75);
+\node[red] at (1.5,2.05) {$T_s$};
+\node at (6.9,1.6) {$x(t)$};
+\node[blue] at (4.2,-1.25) {$x[n]$};
+\end{tikzpicture}
+</script>
+<figcaption>図: 黒線が連続信号 $x(t)$、青い棒が離散信号 $x[n]$。棒の間の値は「存在しない」ことに注意。</figcaption>
+</figure>
+
+<h3>正規化角周波数</h3>
+<p>アナログの正弦波 $x(t)=\cos(\Om t)=\cos(2\pi f t)$ をサンプリングすると</p>
+$$\xn=\cos(\Om\,\nn\,\Ts)=\cos(\om\,\nn), \qquad \om=\Om\,\Ts=\frac{2\pi f}{\fs}$$
+<div class="box-r"><span class="t">$\omega$ の意味</span>
+$\om$ は「1サンプル進むごとに位相が何ラジアン進むか」。単位は rad/sample。$\om=\pi$ が一番速い振動($+1,-1,+1,-1,\dots$)で、これが周波数 $\fs/2$(ナイキスト周波数)に対応します。
+</div>
+
+<h2>1.3 基本的な離散時間信号</h2>
+<div class="tw"><table>
+<tr><th>名前</th><th>定義</th><th>役割</th></tr>
+<tr><td><span class="b">単位インパルス</span> $\dn$</td><td>$\delta[n]=\begin{cases}1 & (n=0)\\0 & (n\ne 0)\end{cases}$</td><td>すべての信号の「部品」</td></tr>
+<tr><td>単位ステップ $\un$</td><td>$u[n]=\begin{cases}1 & (n\ge 0)\\0 & (n\lt 0)\end{cases}$</td><td>「$n\ge0$ だけ」のスイッチ</td></tr>
+<tr><td>指数信号</td><td>$a^n\,u[n]$</td><td>$|a|\lt1$ で減衰、$|a|\gt1$ で発散</td></tr>
+<tr><td><span class="b">複素指数信号</span></td><td>$e^{\jj\om n}=\cos\om n+\jj\sin\om n$</td><td>周波数解析の基本単位</td></tr>
+</table></div>
+<p>関係式: $\ \delta[n]=u[n]-u[n-1]$、$\ u[n]=\displaystyle\sum_{k=0}^{\infty}\delta[n-k]$</p>
+
+<div class="box-b"><span class="t">どんな信号もインパルスの足し合わせで書ける</span>
+$$\xn=\sum_{\kc=-\infty}^{\infty}x[\kc]\;\delta[n-\kc]$$
+$\delta[n-k]$ は「位置 $k$ にだけ $1$ が立つ信号」。そこに高さ $x[k]$ を掛けて全部足すと元の信号に戻ります。これが次章の<b>畳み込み</b>の出発点です。
+</div>
+<p>例: $x[n]=\{2,\,-1,\,3\}$($n=0,1,2$)なら $x[n]=2\delta[n]-\delta[n-1]+3\delta[n-2]$。</p>
+
+<h3>オイラーの公式</h3>
+<div class="box-r"><span class="t">これがないと何も始まらない</span>
+$$e^{\jj\theta}=\cos\theta+\jj\sin\theta,\qquad \cos\theta=\frac{e^{\jj\theta}+e^{-\jj\theta}}{2},\qquad \sin\theta=\frac{e^{\jj\theta}-e^{-\jj\theta}}{2\jj}$$
+$e^{\jj\theta}$ は複素平面の単位円上で角度 $\theta$ の点。よく使う値: $e^{\jj\pi/2}=\jj$、$e^{\jj\pi}=-1$、$e^{-\jj\pi/2}=-\jj$、$e^{\jj2\pi}=1$。
+</div>
+
+<h2>1.4 システムとその性質</h2>
+<p>入力 $\xn$ を出力 $\yn$ に変えるものを<b>システム</b>と呼び、$\yn=\calT\{\xn\}$ と書きます。</p>
+<div class="bd">
+    <span class="arr"><i>$\xn$</i></span>
+    <span class="blk blue">システム $\calT\{\cdot\}$</span>
+    <span class="arr"><i>$\yn=\calT\{\xn\}$</i></span>
+</div>
+<div class="tw"><table>
+<tr><th>性質</th><th>定義</th><th>直感</th></tr>
+<tr><td><span class="b">線形性</span></td><td>$\calT\{a\,x_1[n]+b\,x_2[n]\}=a\,\calT\{x_1[n]\}+b\,\calT\{x_2[n]\}$</td><td>足してから通しても、通してから足しても同じ</td></tr>
+<tr><td><span class="b">時不変性</span></td><td>$\yn=\calT\{\xn\}$ ならば $\calT\{x[n-n_0]\}=y[n-n_0]$</td><td>入力を遅らせたら出力も同じだけ遅れるだけ</td></tr>
+<tr><td><span class="r">因果性</span></td><td>$y[n]$ が $x[n],x[n-1],\dots$(現在と過去)だけで決まる</td><td>未来の入力を使わない。リアルタイム処理に必須</td></tr>
+<tr><td><span class="r">安定性 (BIBO)</span></td><td>$|x[n]|\le B_x\lt\infty$ ならば $|y[n]|\le B_y\lt\infty$</td><td>有限の入力で出力が発散しない</td></tr>
+</table></div>
+<div class="box-b"><span class="t">LTI システム</span>
+線形 (Linear) かつ時不変 (Time-Invariant) なシステムを <b>LTI システム</b>と呼びます。この講義で扱うフィルタはすべて LTI で、<b>畳み込み・周波数特性・伝達関数が使えるのは LTI だから</b>です。
+</div>
+
+<h3>判定の例</h3>
+<div class="tw"><table>
+<tr><th>システム</th><th>線形</th><th>時不変</th><th>因果</th><th>理由</th></tr>
+<tr><td>$y[n]=\tfrac12(x[n]+x[n-1])$</td><td>○</td><td>○</td><td>○</td><td>移動平均。典型的な LTI</td></tr>
+<tr><td>$y[n]=x[n]^2$</td><td>×</td><td>○</td><td>○</td><td>$2$ 倍の入力で出力が $4$ 倍</td></tr>
+<tr><td>$y[n]=n\,x[n]$</td><td>○</td><td>×</td><td>○</td><td>係数が時刻 $n$ に依存</td></tr>
+<tr><td>$y[n]=x[n+1]$</td><td>○</td><td>○</td><td>×</td><td>未来の値を使う</td></tr>
+<tr><td>$y[n]=x[n]+1$</td><td>×</td><td>○</td><td>○</td><td>入力 $0$ で出力が $0$ にならない</td></tr>
+</table></div>
+
+<h2>1.5 実務コーディング: 信号を配列として扱う</h2>
+<p>コード上では $\xn$ は<b>ただの配列</b>で、$n$ は配列の添字です。時間 $t$ の情報は配列に入っていないので、$\fs$ を必ず一緒に持ち回ります。</p>
+<pre><code>import numpy as np
+
+fs = 8000                 <span class="cm"># サンプリング周波数 [Hz] — 信号とセットで管理する</span>
+N  = 16                   <span class="cm"># サンプル数</span>
+n  = np.arange(N)         <span class="cm"># n = 0, 1, ..., N-1 (整数)</span>
+t  = n / fs               <span class="cm"># 実時間 [s]。t = n * Ts</span>
+
+f0 = 1000
+x  = np.cos(2 * np.pi * f0 * t)        <span class="cm"># x[n] = cos(2π f0 n / fs)</span>
+w0 = 2 * np.pi * f0 / fs               <span class="cm"># 正規化角周波数 ω = π/4 [rad/sample]</span>
+assert np.allclose(x, np.cos(w0 * n))
+
+delta = np.zeros(N); delta[0] = 1.0    <span class="cm"># δ[n]</span>
+u     = np.ones(N)                     <span class="cm"># u[n] (n >= 0 の範囲だけ持っている)</span>
+z     = np.exp(1j * w0 * n)            <span class="cm"># 複素指数 e^{jωn}。虚数単位は 1j</span></code></pre>
+<div class="box-r"><span class="t">よくある落とし穴</span>
+<ul>
+    <li><code>np.arange(0, 1, 1/fs)</code> のように<b>小数刻みの arange</b> は誤差で要素数が1個ずれることがある。<code>np.arange(N) / fs</code> と書く。</li>
+    <li>配列は $n=0$ 始まりしか表せない。$n\lt0$ を含む信号は「配列の先頭が $n=-3$ に対応」のようにオフセットを別変数で持つ。</li>
+    <li>WAV ファイルなどの <code>int16</code> のまま計算するとオーバーフローする。最初に <code>x.astype(np.float64) / 32768</code> で $[-1,1)$ の浮動小数点に直す。</li>
+    <li><code>x * h</code> は要素ごとの積。畳み込み $\conv$ ではない。</li>
+</ul>
+</div>
+<pre><code><span class="cm"># システムの性質を数値で確かめる(線形性のテスト)</span>
+def T(x):                       <span class="cm"># 2点移動平均 y[n] = (x[n] + x[n-1]) / 2</span>
+    return 0.5 * (x + np.concatenate(([0.0], x[:-1])))
+
+rng = np.random.default_rng(0)
+x1, x2 = rng.standard_normal(32), rng.standard_normal(32)
+a, b = 2.0, -3.0
+print(np.allclose(T(a*x1 + b*x2), a*T(x1) + b*T(x2)))   <span class="cm"># True → 線形</span></code></pre>
+
+<h2>練習問題</h2>
+<div class="exercise" data-gen="normfreq"></div>
+<div class="exercise">
+    <div class="q">$x[n]=u[n]-u[n-3]$ の値を $n=-1,0,1,2,3,4$ について求め、$\delta$ を使って書き直せ。</div>
+    <div class="ans">$u[n]$ は $n\ge0$ で $1$、$u[n-3]$ は $n\ge3$ で $1$。引くと $n=0,1,2$ だけ $1$ が残る。$x[n]=\{0,1,1,1,0,0\}$($n=-1\sim4$)。よって $x[n]=\delta[n]+\delta[n-1]+\delta[n-2]$(長さ3の矩形パルス)。</div>
+</div>
+<div class="exercise">
+    <div class="q">システム $y[n]=x[n]-2x[n-1]$ に $x[n]=\{1,\,2,\,3\}$($n=0,1,2$、他は $0$)を入力した。$y[0]\sim y[3]$ を求めよ。</div>
+    <div class="ans">$y[0]=1-2\cdot0=1$、$y[1]=2-2\cdot1=0$、$y[2]=3-2\cdot2=-1$、$y[3]=0-2\cdot3=-6$。よって $y[n]=\{1,\,0,\,-1,\,-6\}$。</div>
+</div>
+<div class="exercise">
+    <div class="q">次のシステムは線形か、時不変か、因果的か。(a) $y[n]=3x[n-2]$ (b) $y[n]=x[-n]$ (c) $y[n]=|x[n]|$</div>
+    <div class="ans">(a) 線形・時不変・因果のすべてを満たす(ゲイン3と2サンプル遅延)。(b) 線形だが時不変でない(入力を $n_0$ 遅らせると出力は $n_0$ <b>進む</b>)。$n\lt0$ で未来の値 $x[-n]$ を使うので因果的でもない。(c) 時不変・因果だが線形でない($x\to -x$ で出力の符号が反転しない)。</div>
+</div>
+
+<nav class="pn">
+    <a href="./index.html">← 前のページへ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./02-convolution.html">次のページへ →</a>
+</nav>
+</main>
+</body>
+</html>

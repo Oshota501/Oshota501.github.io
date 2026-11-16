@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>デジタル信号処理ノート — 目次</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./common.js"></script>
+</head>
+<body>
+<main>
+<nav class="pn">
+    <a href="/memo/index.html">← メモ一覧へ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./01-signals.html">次のページへ →</a>
+</nav>
+
+<h1>デジタル信号処理ノート</h1>
+<p class="lead">畳み込み・フーリエ変換・Z変換を中心に、講義 全14回の内容を「式の意味」「手計算」「実務のコード」の3点セットでまとめたノートです。</p>
+
+<h2>目次</h2>
+<ol class="toc" start="0">
+    <li><a href="./index.html">目次と記法ガイド</a>(このページ)<small>記号の読み方・色のルール</small></li>
+    <li><a href="./01-signals.html">離散時間信号とシステム</a><small>第1回・オンデマンド回 — 信号処理の全体像、基本信号、線形・時不変・因果・安定</small></li>
+    <li><a href="./02-convolution.html">畳み込み演算</a><small>第2回 — インパルス応答、畳み込みの手計算、<code>np.convolve</code>、リアルタイム実装</small></li>
+    <li><a href="./03-fourier.html">フーリエ変換とサンプリング定理</a><small>第3〜5回 — DTFT、エイリアシング、量子化、A/D・D/A</small></li>
+    <li><a href="./04-dft.html">離散フーリエ変換 (DFT / FFT)</a><small>第6〜8回 — 周波数ビン、FFT、窓かけ、STFT</small></li>
+    <li><a href="./05-ztransform.html">Z変換と伝達関数</a><small>第9・10回 — 収束領域、極と零点、安定性、<code>lfilter</code></small></li>
+    <li><a href="./06-filter.html">周波数特性とデジタルフィルタ</a><small>第11〜14回 — FIR / IIR の設計と実装、応用</small></li>
+    <li><a href="./07-simulator.html">フーリエ変換シミュレーション</a><small>サンプリング・DFT・窓関数・フーリエ級数を動かして確かめる</small></li>
+</ol>
+
+<h2>このノートの読み方</h2>
+<div class="box-r"><span class="t">重要(赤)</span>覚えておくべき定義・性質は <span class="r">赤文字</span> または赤枠で示します。</div>
+<div class="box-b"><span class="t">超重要(青)</span>これだけは外せない公式・結論は <span class="b">青文字</span> または青枠で示します。試験前はここだけ見直せば骨格がつかめます。</div>
+<ul>
+    <li>数式中の点線下線つきの記号(例: $\xn$、$\Hw$、$\conv$)に<b>カーソルを近づける</b>(スマホではタップ)と、その記号の意味が出ます。</li>
+    <li>虚数単位は $\jj$ を使います($i$ は使いません)。</li>
+    <li>離散信号は角括弧 $\xn$、連続信号は丸括弧 $\xt$ で書きます。</li>
+    <li>各ページの最後に練習問題があります。紙と鉛筆で解ける数値にしてあり、「別の数値で出題」を押すと数値が変わります。</li>
+</ul>
+
+<h2>記法ガイド — 似ている記号の見分け方</h2>
+<p>信号処理でつまずく原因の多くは「記号の見た目が似ている」ことです。ここで先に整理します。</p>
+
+<h3>1. 括弧の形: 丸括弧と角括弧</h3>
+<div class="tw"><table>
+<tr><th>書き方</th><th>意味</th><th>中に入るもの</th></tr>
+<tr><td>$\xt$</td><td>連続時間信号(アナログ)</td><td>実数 $t$。$x(0.37)$ も意味がある</td></tr>
+<tr><td>$\xn$</td><td><span class="r">離散時間信号</span>(サンプル列)</td><td><span class="r">整数 $n$ だけ</span>。$x[0.5]$ は存在しない</td></tr>
+<tr><td>$\Xk$</td><td>DFT(周波数も離散)</td><td>整数 $k$</td></tr>
+<tr><td>$\Xw$、$\Xz$</td><td>DTFT、Z変換(変数は連続)</td><td>実数 $\omega$、複素数 $z$</td></tr>
+</table></div>
+
+<h3>2. 小文字と大文字</h3>
+<div class="tw"><table>
+<tr><th>書き方</th><th>意味</th></tr>
+<tr><td>小文字 $x,\ y,\ h$</td><td><span class="r">時間領域</span>の信号。「いつ、どんな値か」</td></tr>
+<tr><td>大文字 $X,\ Y,\ H$</td><td><span class="r">変換後(周波数領域・z領域)</span>。「どの周波数が、どれだけ含まれるか」。同じ文字の小文字と必ずペア: $x \leftrightarrow X$</td></tr>
+<tr><td>$n$ と $N$</td><td>$n$ は動く番号(変数)、$N$ は個数(定数)。$n=0,1,\dots,N-1$</td></tr>
+<tr><td>$t$ と $T$、$T_s$</td><td>$t$ は時間(変数)、$T$ は周期(定数)、$\Ts$ はサンプリング周期</td></tr>
+<tr><td>$\omega$ と $\Omega$</td><td>$\om$ は<span class="r">離散側</span>の正規化角周波数 [rad/sample]、$\Om$ は<span class="r">アナログ側</span>の角周波数 [rad/s]。$\omega=\Omega T_s$。<br><span class="hint">※ 教科書によって大文字・小文字が逆のことがあります。単位で見分けてください。</span></td></tr>
+<tr><td>$\delta$ と $\Delta$</td><td>$\dn$ は単位インパルス、$\sy{Delta}{\Delta}$ は量子化ステップ幅(または「差」)</td></tr>
+<tr><td>$z$ と $Z$</td><td>小文字 $\zz$ は複素変数。普通の大文字 $Z$ はこのノートでは使いません</td></tr>
+</table></div>
+
+<h3>3. カリグラフィ体 <code>\mathcal</code> と普通のアルファベット</h3>
+<div class="box-b"><span class="t">カリグラフィ体は「数」ではなく「操作」</span>
+$\calF,\ \calZ,\ \calT$ のような飾り文字は、信号を受け取って別のものに変える<b>操作(演算子)</b>の名前です。波括弧 $\{\ \}$ の中に操作される信号を書きます。
+$$\calF\{\xn\} = \Xw, \qquad \calZ\{\xn\} = \Xz, \qquad \yn = \calT\{\xn\}$$
+</div>
+<div class="tw"><table>
+<tr><th>飾り文字(操作)</th><th>普通の文字(数・変数)</th></tr>
+<tr><td>$\calF$ : フーリエ変換する</td><td>$f$ : 周波数 [Hz]、$\fs$ : サンプリング周波数</td></tr>
+<tr><td>$\calZ$ : Z変換する</td><td>$\zz$ : 複素変数($z=re^{j\omega}$)</td></tr>
+<tr><td>$\calT$ : システム(入力→出力)</td><td>$T$ : 周期、$t$ : 時間</td></tr>
+<tr><td>$\calF^{-1},\ \calZ^{-1}$ : 逆変換する</td><td>$\zi$ : 1サンプル遅延(これは $z$ の $-1$ 乗という数)</td></tr>
+</table></div>
+
+<h3>4. 太字と細字</h3>
+<div class="tw"><table>
+<tr><th>書き方</th><th>意味</th><th>例</th></tr>
+<tr><td>細字 $x$</td><td>1個の数(スカラー)</td><td>$x[3]=2$</td></tr>
+<tr><td>太字小文字 $\vb{x}$</td><td><span class="r">ベクトル</span>(数を縦に並べたもの)</td><td>$\vb{x}=[x[0],\,x[1],\,\dots,\,x[N-1]]^{\mathsf T}$</td></tr>
+<tr><td>太字大文字 $\vb{W}$</td><td><span class="r">行列</span></td><td>DFT は $\vb{X}=\vb{W}\vb{x}$ と書ける</td></tr>
+</table></div>
+<p>コードでは「細字 = <code>float</code>」「太字小文字 = 1次元配列」「太字大文字 = 2次元配列」と読み替えると分かりやすいです。</p>
+
+<h3>5. バー付きとバーなし</h3>
+<div class="box-r"><span class="t">バーは複素共役</span>
+$z=a+\jj b$ のとき $\cj{z}=a-\jj b$(虚部の符号だけ反転)。バーなしの $z$ は元の数そのものです。$z^*$ と書いても同じ意味です。
+$$z\,\cj{z}=|z|^2, \qquad \cj{e^{j\omega}}=e^{-j\omega}$$
+</div>
+<p class="hint">※ 統計の文脈では $\bar{x}$ が「平均値」を表すことがあります。このノートではバーは常に複素共役です。</p>
+
+<h3>6. アスタリスク $*$ の3つの顔</h3>
+<div class="tw"><table>
+<tr><th>書き方</th><th>意味</th></tr>
+<tr><td>$x[n]\conv h[n]$(真ん中の高さ)</td><td><span class="b">畳み込み</span>。掛け算ではない</td></tr>
+<tr><td>$z^*$(右肩)</td><td>複素共役($\cj{z}$ と同じ)</td></tr>
+<tr><td><code>x * h</code>(コード中)</td><td>ただの要素ごとの掛け算。畳み込みは <code>np.convolve(x, h)</code></td></tr>
+</table></div>
+
+<h3>7. その他の飾り</h3>
+<div class="tw"><table>
+<tr><th>書き方</th><th>意味</th></tr>
+<tr><td>$|X|$、$\angle X$</td><td>複素数の絶対値(振幅)と偏角(位相)</td></tr>
+<tr><td>$\tilde{x}[n]$(チルダ)</td><td>周期的に繰り返した信号</td></tr>
+<tr><td>$\hat{x}[n]$(ハット)</td><td>推定値、または量子化後の値</td></tr>
+<tr><td>$\mathbb{Z},\ \mathbb{R},\ \mathbb{C}$(黒板太字)</td><td>整数全体、実数全体、複素数全体の集合。$n\in\mathbb{Z}$ は「$n$ は整数」</td></tr>
+<tr><td>$\mathrm{Re}\{z\},\ \mathrm{Im}\{z\}$</td><td>実部、虚部</td></tr>
+</table></div>
+
+<h2>4つの変換の早見表</h2>
+<div class="tw"><table>
+<tr><th>名前</th><th>時間</th><th>周波数</th><th>記号</th><th>使いどころ</th></tr>
+<tr><td>フーリエ変換 (CTFT)</td><td>連続</td><td>連続</td><td>$\XO$</td><td>アナログ信号の理論</td></tr>
+<tr><td>離散時間フーリエ変換 (DTFT)</td><td>離散</td><td>連続・$2\pi$周期</td><td>$\Xw$</td><td>離散信号の理論、周波数特性</td></tr>
+<tr><td><span class="b">離散フーリエ変換 (DFT)</span></td><td>離散</td><td>離散</td><td>$\Xk$</td><td><span class="b">計算機で実際に計算できる唯一の形</span>(FFT)</td></tr>
+<tr><td>Z変換</td><td>離散</td><td>複素平面全体</td><td>$\Xz$</td><td>システムの解析・安定性・フィルタ設計</td></tr>
+</table></div>
+
+<h2>練習問題</h2>
+<div class="exercise">
+    <div class="q">次の記号の意味をそれぞれ一言で答えよ。(a) $x[n]$ と $x(t)$ (b) $h[n]$ と $H(z)$ (c) $\mathcal{Z}$ と $z$ (d) $z$ と $\bar{z}$ (e) $\mathbf{x}$ と $x$</div>
+    <div class="ans">(a) 離散時間信号と連続時間信号 (b) インパルス応答(時間領域)と伝達関数(そのZ変換) (c) Z変換するという操作と、複素変数 (d) 複素数とその複素共役 (e) ベクトルとスカラー</div>
+</div>
+<div class="exercise">
+    <div class="q">$z = 3 + j4$ のとき、$\bar{z}$、$|z|$、$z\bar{z}$ を求めよ。</div>
+    <div class="ans">$\bar z = 3 - j4$、$|z|=\sqrt{3^2+4^2}=5$、$z\bar z=|z|^2=25$。</div>
+</div>
+<div class="exercise" data-gen="normfreq"></div>
+
+<nav class="pn">
+    <a href="/memo/index.html">← メモ一覧へ</a>
+    <a href="./index.html">目次へ</a>
+    <a href="./01-signals.html">次のページへ →</a>
+</nav>
+</main>
+</body>
+</html>
