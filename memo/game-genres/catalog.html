@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="後続作品に共通するゲームループから読む、ゲームジャンルの系譜と未来。">
+    <title>ジャンル図鑑｜ゲームジャンルの系譜</title>
+    <link rel="stylesheet" href="./style.css">
+    <script defer src="./catalog.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">本文へ移動</a>
+    <header class="site-header">
+        <nav aria-label="ノート内のページ"><a href="../index.html">メモ一覧</a><a href="./index.html">目次</a><a href="./catalog.html" aria-current="page">図鑑</a><a href="./case-studies.html">事例</a><a href="./history.html">歴史</a><a href="./future.html">未来</a><a href="./sources.html">資料</a></nav>
+    </header>
+    <main id="main">
+
+<h1>ジャンル図鑑</h1>
+<p class="lead">実作に見られる55の型を、繰り返す行動、引き継ぐもの、上達する技能、隣接ジャンルとの境界から比較する。</p>
+<p>各項目の作品名は、その型を理解するための参照例です。直接の影響が確認できる例は<a href="./case-studies.html">事例</a>と<a href="./sources.html">資料</a>に記載しています。「型」と付けた名称の一部は、このノートでの説明名です。</p>
+<nav aria-label="図鑑の分類"><ul class="jump-links"><li><a href="#action">操作・戦闘</a></li><li><a href="#runs">周回・成長・探索</a></li><li><a href="#simulation">運用・構築・生活</a></li><li><a href="#information">観察・推理・制度</a></li><li><a href="#multiplayer">対人・協力・非対称</a></li><li><a href="#challenges">競技・短時間の課題</a></li></ul></nav>
+<div class="catalog-search" hidden>
+    <label for="genre-search">名前・作品名・仕組みで絞り込む</label>
+    <input id="genre-search" type="search" placeholder="例：異変、Rogue、記憶" autocomplete="off">
+    <p id="search-status" role="status"></p>
+</div>
+<section class="genre-group" id="action">
+    <h2>操作・戦闘</h2>
+    <p>画面の状態を読み、短い判断を連続させる型。カメラの位置や操作難度よりも、勝敗を決める判断に注目する。</p>
+    <article class="entry" id="platformer">
+        <h3>スクロール型プラットフォーマー <a class="anchor" href="#platformer" aria-label="スクロール型プラットフォーマーへのリンク">#</a></h3>
+        <p class="examples">Super Mario Bros.、Celeste</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">足場と障害を読む → ジャンプの高さと着地点を調整 → 次の区間へ。</dd>
+            <dt>進行とリセット</dt><dd>ミスで部屋やチェックポイントからやり直す。習得した操作は区間を越えて効く。</dd>
+            <dt>上達する技能</dt><dd>距離感・タイミング・空中制御。</dd>
+            <dt>境界と派生</dt><dd>探索のゲートを能力獲得で開く構造を加えるとメトロイドヴァニアに近づく。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="fps">
+        <h3>高速戦闘型FPS（Doom・Quake系） <a class="anchor" href="#fps" aria-label="高速戦闘型FPS（Doom・Quake系）へのリンク">#</a></h3>
+        <p class="examples">Doom、Quake、Dusk</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">敵と射線を把握 → 移動しながら武器を切り替える → 弾薬や回復を取り次の交戦へ。</dd>
+            <dt>進行とリセット</dt><dd>回復や弾薬の使い方が次の部屋に響く。対戦型ではスポーンや武器の再出現周期が加わる。</dd>
+            <dt>上達する技能</dt><dd>移動しながらの照準、敵の優先順位、地形利用。</dd>
+            <dt>境界と派生</dt><dd>一人称視点は共通していても、部屋の制圧やチーム連携が中心のタクティカルFPSでは判断が変わる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="shmup">
+        <h3>縦・横スクロールシューティング／弾幕 <a class="anchor" href="#shmup" aria-label="縦・横スクロールシューティング／弾幕へのリンク">#</a></h3>
+        <p class="examples">Gradius、怒首領蜂、東方紅魔郷</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">編隊や弾の軌道を読む → 射撃と回避を同時に行う → アイテム・スコアを回収。</dd>
+            <dt>進行とリセット</dt><dd>ミスで残機や強化を失うことが多い。敵配置の記憶が周回の資産。</dd>
+            <dt>上達する技能</dt><dd>安全地帯の予測、弾を引きつける位置取り、得点の取り方。</dd>
+            <dt>境界と派生</dt><dd>敵の弾を避け続ける型。敵の群れを自動射撃とビルドで押し返すサバイバーライクとは圧力の使い方が違う。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="fighting">
+        <h3>対戦格闘 <a class="anchor" href="#fighting" aria-label="対戦格闘へのリンク">#</a></h3>
+        <p class="examples">Street Fighter II、Virtua Fighter、Guilty Gear</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">間合いを探る → 攻撃・防御・投げを選ぶ → 当たった状況に応じて追撃や起き攻め。</dd>
+            <dt>進行とリセット</dt><dd>ラウンドで体力が戻る。相手の癖や技の知識は次のラウンドにも残る。</dd>
+            <dt>上達する技能</dt><dd>フレーム差、間合い、反応、読み合い。</dd>
+            <dt>境界と派生</dt><dd>ベルトスクロールアクションでは、多数の敵との位置関係やステージ進行が中心になる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="character-action">
+        <h3>スタイリッシュアクション <a class="anchor" href="#character-action" aria-label="スタイリッシュアクションへのリンク">#</a></h3>
+        <p class="examples">Devil May Cry、Bayonetta、Hi-Fi RUSH</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">敵の隙や攻撃予兆を読む → 回避・打ち上げ・技を連結 → 次の敵へつなぐ。</dd>
+            <dt>進行とリセット</dt><dd>区間ごとに評価され、技や装備はキャンペーンで広がる。</dd>
+            <dt>上達する技能</dt><dd>状況に応じたコンボの組み立てと、その場での修正。</dd>
+            <dt>境界と派生</dt><dd>対戦格闘のコンボに近い操作があっても、複数の敵を使ってどう戦闘を組み立てるかが中心。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="souls">
+        <h3>ソウルライク <a class="anchor" href="#souls" aria-label="ソウルライクへのリンク">#</a></h3>
+        <p class="examples">Demon’s Souls、Dark Souls、Lies of P、Nioh</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">拠点から探索 → 間合いと隙を読む → 資源を使いながら突破 → 休息または死亡から再挑戦。</dd>
+            <dt>進行とリセット</dt><dd>休息で回復する代わりに多くの敵が再配置される。死亡時の資源回収や代替罰則は作品で異なる。</dd>
+            <dt>上達する技能</dt><dd>敵の動作を学ぶ、欲張らず攻防を切り替える、帰路を管理する。</dd>
+            <dt>境界と派生</dt><dd>高難度や回避だけでは説明が足りない。探索と再挑戦、成長、失敗のコストがどうつながるかを見る。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="hunting">
+        <h3>大型モンスター狩猟型 <a class="anchor" href="#hunting" aria-label="大型モンスター狩猟型へのリンク">#</a></h3>
+        <p class="examples">モンスターハンター、God Eater、Wild Hearts</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">装備と持ち物を準備 → 大型敵の行動を観察して狩る → 素材から次の装備を作る。</dd>
+            <dt>進行とリセット</dt><dd>任務は区切られ、素材と装備が持続する。慣れた相手も必要素材や武器を変えて再戦する。</dd>
+            <dt>上達する技能</dt><dd>部位・予兆・攻撃時間の管理、味方との役割分担。</dd>
+            <dt>境界と派生</dt><dd>ボス戦のアクションに加え、狩った相手が次の準備の材料になる循環を持つ。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="stealth">
+        <h3>潜入ステルス <a class="anchor" href="#stealth" aria-label="潜入ステルスへのリンク">#</a></h3>
+        <p class="examples">Metal Gear Solid、Thief、Hitman: World of Assassination</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">巡回や監視範囲を読む → 音・遮蔽・変装で接近 → 目的を果たし離脱。</dd>
+            <dt>進行とリセット</dt><dd>発見で警戒状態が変わる。任務の反復で巡回や安全な経路を覚える。</dd>
+            <dt>上達する技能</dt><dd>人の注意をそらす、露見前に計画を変える。</dd>
+            <dt>境界と派生</dt><dd>擬態を使うゲームでも、隠れる相手がシステムか対人かで、覚えるべきパターンが変わる。</dd>
+        </dl>
+    </article>
+</section>
+<section class="genre-group" id="runs">
+    <h2>周回・成長・探索</h2>
+    <p>一回の挑戦がどこで終わり、何が次回に残るかで見分ける。周回型では失敗の意味が設計の中心になる。</p>
+    <article class="entry" id="rogue">
+        <h3>伝統的ローグライク <a class="anchor" href="#rogue" aria-label="伝統的ローグライクへのリンク">#</a></h3>
+        <p class="examples">Rogue、NetHack、Brogue</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">生成された迷宮を進む → 敵と道具を見極める → 限られた手段で即興する。</dd>
+            <dt>進行とリセット</dt><dd>死亡で冒険が終わる。手順やアイテム同士の相互作用を覚えたことが次回の資産。</dd>
+            <dt>上達する技能</dt><dd>一手先の危険、資源の温存と使用、未知の状況への適応。</dd>
+            <dt>境界と派生</dt><dd>ターン制・格子・生成・死亡の扱いを重視する流儀がある。ローグライトとは用法が重なる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="roguelite">
+        <h3>アクション・ローグライト <a class="anchor" href="#roguelite" aria-label="アクション・ローグライトへのリンク">#</a></h3>
+        <p class="examples">Spelunky、Dead Cells、Hades</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">毎回変わる区間を突破 → 報酬から組み合わせを作る → 敗北後にビルドを作り直す。</dd>
+            <dt>進行とリセット</dt><dd>ラン中の装備は失う。次回に残るものは知識・解放・恒久強化・物語など作品によって違う。</dd>
+            <dt>上達する技能</dt><dd>即興と操作の両立、長期シナジーと短期生存の釣り合い。</dd>
+            <dt>境界と派生</dt><dd>恒久強化の有無だけで切り分けるとSpelunkyのような作品を説明しにくい。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="deckbuilder">
+        <h3>デッキ構築ローグライト <a class="anchor" href="#deckbuilder" aria-label="デッキ構築ローグライトへのリンク">#</a></h3>
+        <p class="examples">Dream Quest、Slay the Spire、Monster Train</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">手札を使い切る → 戦闘後にカードを採用・見送る → 経路を選び次の戦闘へ。</dd>
+            <dt>進行とリセット</dt><dd>ラン終了でデッキが消える。戦い方とデッキを太らせない判断が残る。</dd>
+            <dt>上達する技能</dt><dd>確率、引きの安定性、現在の弱点と将来の相乗効果を評価する。</dd>
+            <dt>境界と派生</dt><dd>対戦前にデッキを組むTCGと比べ、道中で出た選択肢からデッキを作る判断が一戦ごとに入る。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="survivors">
+        <h3>サバイバーライク／ヴァンサバ系 <a class="anchor" href="#survivors" aria-label="サバイバーライク／ヴァンサバ系へのリンク">#</a></h3>
+        <p class="examples">Magic Survival、Vampire Survivors、Brotato</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">敵群を誘導 → 自動射撃や連続攻撃で倒す → 経験値で武器や効果を組み合わせる。</dd>
+            <dt>進行とリセット</dt><dd>時間到達・死亡でラン終了。武器の解放や相性の知識が次につながる。</dd>
+            <dt>上達する技能</dt><dd>生存経路、経験値を拾うタイミング、火力の伸び方。</dd>
+            <dt>境界と派生</dt><dd>自動攻撃はよく使われる設計。敵密度の増加と強化の連鎖が数分内に何度も起きる点が重要。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="metroid">
+        <h3>メトロイドヴァニア <a class="anchor" href="#metroid" aria-label="メトロイドヴァニアへのリンク">#</a></h3>
+        <p class="examples">Metroid、Castlevania: Symphony of the Night、Hollow Knight</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">地図を探索 → 行けない場所を覚える → 新能力を取得 → 以前の場所に戻り別の経路を開く。</dd>
+            <dt>進行とリセット</dt><dd>能力・ショートカット・地図が持続する。再訪によって同じ場所の意味が変わる。</dd>
+            <dt>上達する技能</dt><dd>空間の把握、未解決地点の記憶、新能力をどこに使えるかの推測。</dd>
+            <dt>境界と派生</dt><dd>横スクロールは慣例の一つ。探索経路を開くゲートが能力なのか知識なのかで見える系譜が変わる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="arpg">
+        <h3>ハック＆スラッシュ型アクションRPG <a class="anchor" href="#arpg" aria-label="ハック＆スラッシュ型アクションRPGへのリンク">#</a></h3>
+        <p class="examples">Diablo II、Path of Exile、Grim Dawn</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">敵群を倒す → ドロップを仕分ける → ビルドを更新 → より厳しい場所を周回。</dd>
+            <dt>進行とリセット</dt><dd>経験値と装備が長期成長を作る。シーズンは別の時間軸で資産を区切る場合がある。</dd>
+            <dt>上達する技能</dt><dd>火力・耐久・速度の比較、複雑な装備効果の取捨選択。</dd>
+            <dt>境界と派生</dt><dd>探索や操作より、強くなった効率でさらに強化資源を得る循環が前に出る。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="blobber">
+        <h3>一人称パーティ探索RPG <a class="anchor" href="#blobber" aria-label="一人称パーティ探索RPGへのリンク">#</a></h3>
+        <p class="examples">Wizardry、Dungeon Master、世界樹の迷宮</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">隊列と役割を決める → 迷宮を探索 → 消耗を見て引き返す → 補給・編成し再入場。</dd>
+            <dt>進行とリセット</dt><dd>街を挟んで装備と地図が蓄積される。死亡と戦闘時間の扱いは作品差が大きい。</dd>
+            <dt>上達する技能</dt><dd>位置の記録、行軍計画、隊列と資源の管理。</dd>
+            <dt>境界と派生</dt><dd>一人称視点を共有するFPSと違い、探索隊をどこまで深く送り込めるかが判断の軸。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="jrpg">
+        <h3>パーティ成長・旅程型RPG <a class="anchor" href="#jrpg" aria-label="パーティ成長・旅程型RPGへのリンク">#</a></h3>
+        <p class="examples">ドラゴンクエストIII、ファイナルファンタジーVI、ペルソナ5</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">拠点で情報と装備を得る → 区間を突破 → 仲間・技能を育て次の目的地へ。</dd>
+            <dt>進行とリセット</dt><dd>章や地域ごとに敵と選択肢が増える。仲間の役割や物語の進行が持続。</dd>
+            <dt>上達する技能</dt><dd>弱点の見極め、行動順や役割を組み合わせる。</dd>
+            <dt>境界と派生</dt><dd>「JRPG」には制作地域・歴史・表現上の意味もある。ここでは典型的な構造を扱う。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="tactical-rpg">
+        <h3>戦術RPG <a class="anchor" href="#tactical-rpg" aria-label="戦術RPGへのリンク">#</a></h3>
+        <p class="examples">ファイアーエムブレム、タクティクスオウガ、Final Fantasy Tactics</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">地形と敵の射程を確認 → 部隊を動かす → 生き残った人員や報酬を次戦に持ち込む。</dd>
+            <dt>進行とリセット</dt><dd>一戦の損失が先の編成に響く。永久離脱は作品や設定による。</dd>
+            <dt>上達する技能</dt><dd>移動・攻撃範囲、順番、育成対象、リスクの管理。</dd>
+            <dt>境界と派生</dt><dd>単発の戦術パズルにユニットの持続的な育成を重ねると、今回の最善手と長期計画が衝突する。</dd>
+        </dl>
+    </article>
+</section>
+<section class="genre-group" id="simulation">
+    <h2>運用・構築・生活</h2>
+    <p>個々の入力より、使い続ける仕組みを整えることで結果が変わる型。</p>
+    <article class="entry" id="rts">
+        <h3>基地建設型RTS <a class="anchor" href="#rts" aria-label="基地建設型RTSへのリンク">#</a></h3>
+        <p class="examples">Dune II、Command &amp; Conquer、StarCraft</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">資源を採取 → 施設・兵力を作る → 偵察情報で配分を変える → 攻守を進める。</dd>
+            <dt>進行とリセット</dt><dd>対戦では毎回小さな基地から始める。序盤の投資が後半の選択肢を決める。</dd>
+            <dt>上達する技能</dt><dd>生産の順序、情報不足での先読み、複数箇所の同時操作。</dd>
+            <dt>境界と派生</dt><dd>MOBAはこの系統の操作や視点を利用し、プレイヤーが担当する単位を主に一体のヒーローへ圧縮する。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="fourx">
+        <h3>4Xストラテジー <a class="anchor" href="#fourx" aria-label="4Xストラテジーへのリンク">#</a></h3>
+        <p class="examples">Civilization、Master of Orion、Stellaris</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">未知を探索 → 領域を拡大 → 資源を活用 → 競合相手に対抗。</dd>
+            <dt>進行とリセット</dt><dd>選んだ技術・都市・外交が長期に効く。新規ゲームで条件を組み直す。</dd>
+            <dt>上達する技能</dt><dd>不可逆な投資、発展速度、近隣勢力との関係を読む。</dd>
+            <dt>境界と派生</dt><dd>ターン制とリアルタイムの両方がある。戦闘の操作より、勢力を長期に伸ばす判断が中心。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="city">
+        <h3>都市建設シミュレーション <a class="anchor" href="#city" aria-label="都市建設シミュレーションへのリンク">#</a></h3>
+        <p class="examples">SimCity、Cities: Skylines、Workers &amp; Resources: Soviet Republic</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">道路・用途・公共サービスを置く → 需要や混雑を測る → 整備と予算を組み替える。</dd>
+            <dt>進行とリセット</dt><dd>街の構造が持続し、過去の設計が将来の渋滞や財政の制約になる。</dd>
+            <dt>上達する技能</dt><dd>局所対策と都市全体の副作用を見分ける。</dd>
+            <dt>境界と派生</dt><dd>視点が似たストラテジーでも、対戦相手より市民・経済・交通の反応を読む割合が高い。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="colony">
+        <h3>コロニー運営・創発ドラマ <a class="anchor" href="#colony" aria-label="コロニー運営・創発ドラマへのリンク">#</a></h3>
+        <p class="examples">Dwarf Fortress、RimWorld、Oxygen Not Included</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">住民の仕事と設備を決める → 不足や事故に対応 → 障害を吸収できる体制を作る。</dd>
+            <dt>進行とリセット</dt><dd>住民や設備に履歴が蓄積し、ひとつの損失が連鎖する。</dd>
+            <dt>上達する技能</dt><dd>優先度の判断、余裕の確保、個体差とシステムの相互作用を読む。</dd>
+            <dt>境界と派生</dt><dd>都市建設より個々人の関係や事故の連鎖に重心を置く作品も多い。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="factory">
+        <h3>工場自動化 <a class="anchor" href="#factory" aria-label="工場自動化へのリンク">#</a></h3>
+        <p class="examples">Factorio、Dyson Sphere Program、Satisfactory</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">手で作る → 工程を機械化 → 詰まる箇所を見つける → 物流と生産を拡張。</dd>
+            <dt>進行とリセット</dt><dd>配線や輸送網が持続する。規模の拡大で以前の設計が再び制約になる。</dd>
+            <dt>上達する技能</dt><dd>流量計算、分割、冗長性、物流の見通し。</dd>
+            <dt>境界と派生</dt><dd>クラフトを続けるうちに、プレイヤーの役割が製造者から生産システムの設計者へ移る。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="craft">
+        <h3>サバイバルクラフト／建築サンドボックス <a class="anchor" href="#craft" aria-label="サバイバルクラフト／建築サンドボックスへのリンク">#</a></h3>
+        <p class="examples">Minecraft、Terraria、Valheim</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">採集 → 道具・拠点を作る → 行動範囲を広げる → 新資源を持ち帰る。</dd>
+            <dt>進行とリセット</dt><dd>建物・資源・道具が蓄積する。死亡や敵対要素の強さは設定や作品に依存。</dd>
+            <dt>上達する技能</dt><dd>素材の使い道、遠征準備、長期的な空間設計。</dd>
+            <dt>境界と派生</dt><dd>飢えや装備損失が強い作品は生存寄り。自己設定した建築目標が中心の遊び方も成立する。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="farm">
+        <h3>農場・生活シミュレーション <a class="anchor" href="#farm" aria-label="農場・生活シミュレーションへのリンク">#</a></h3>
+        <p class="examples">牧場物語、Stardew Valley、ルーンファクトリー</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">一日の時間を配分 → 作物と人間関係を手入れ → 収穫・交流の利益を次の季節に投資。</dd>
+            <dt>進行とリセット</dt><dd>作物の成長、季節、住民の予定、設備の改善が異なる周期で進む。</dd>
+            <dt>上達する技能</dt><dd>日課の設計、予定の調整、効率と寄り道のバランス。</dd>
+            <dt>境界と派生</dt><dd>「コージー」は雰囲気の説明。ここで受け継がれる設計の型は日課・季節・投資の組み合わせ。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="life">
+        <h3>生活・人物シミュレーション <a class="anchor" href="#life" aria-label="生活・人物シミュレーションへのリンク">#</a></h3>
+        <p class="examples">The Sims、The Sims 2</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">欲求と関係を把握 → 行動や部屋を調整 → 結果を観察し次の日課へ。</dd>
+            <dt>進行とリセット</dt><dd>家・能力・人間関係が長期に持続し、操作していない人物も反応する。</dd>
+            <dt>上達する技能</dt><dd>人物の欲求と空間の関係、介入するタイミングを読む。</dd>
+            <dt>境界と派生</dt><dd>単純な経営最適化に加え、予期しない人物の行動からプレイヤーが物語を解釈する。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="idle">
+        <h3>放置・インクリメンタル <a class="anchor" href="#idle" aria-label="放置・インクリメンタルへのリンク">#</a></h3>
+        <p class="examples">Cookie Clicker、A Dark Room、Universal Paperclips</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">資源を得る → 生産を自動化 → 増加率を上げる → 次の段階を解放する。</dd>
+            <dt>進行とリセット</dt><dd>放置時間や生産速度が進行を作る。リセットで恒久ボーナスを得る方式もある。</dd>
+            <dt>上達する技能</dt><dd>投資の回収時間、倍率の組み合わせ、自動化する順番。</dd>
+            <dt>境界と派生</dt><dd>工場自動化では物流の形が大切になる。放置型では速度と時間の扱いが前に出やすい。</dd>
+        </dl>
+    </article>
+</section>
+<section class="genre-group" id="information">
+    <h2>観察・推理・制度</h2>
+    <p>見えている情報をどう解釈し、証拠や判断として使うかに重心がある型。</p>
+    <article class="entry" id="papers">
+        <h3>Papers, Pleaseライク／書類審査 <a class="anchor" href="#papers" aria-label="Papers, Pleaseライク／書類審査へのリンク">#</a></h3>
+        <p class="examples">Papers, Please、Not Tonight、Contraband Police</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">案件を読む → 書類や証言を照合 → 規則を適用 → 通す・拒むなどの処分 → 次の案件。</dd>
+            <dt>進行とリセット</dt><dd>一件の判断が罰則・給与・分岐になり、一日単位で規則とプレイヤーの事情が変わる。</dd>
+            <dt>上達する技能</dt><dd>短時間の照合、例外の記憶、罰則と裁量の見積もり。</dd>
+            <dt>境界と派生</dt><dd>審査の手順を継ぐ系統と、制度の一員として他人に介入する主題を継ぐ系統がある。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="exit8">
+        <h3>8番ライク／ループ型異変探し <a class="anchor" href="#exit8" aria-label="8番ライク／ループ型異変探しへのリンク">#</a></h3>
+        <p class="examples">８番出口、新幹線 0号</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">基準となる区間を覚える → 次の区間で異変の有無を判断 → 行き先を決める → 正誤に応じて反復。</dd>
+            <dt>進行とリセット</dt><dd>正解で出口に近づき、誤りで進捗を失う。プレイヤーに残るのは平常時と観察箇所の記憶。</dd>
+            <dt>上達する技能</dt><dd>変化の検知と、「何も変わっていない」と言えるだけの確認。</dd>
+            <dt>境界と派生</dt><dd>監視型異変探しと共通点がある。空間を自分で進み、移動が回答になる点が『８番出口』を特徴づける。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="cameras">
+        <h3>監視・報告型異変探し <a class="anchor" href="#cameras" aria-label="監視・報告型異変探しへのリンク">#</a></h3>
+        <p class="examples">I’m on Observation Duty、I&#x27;m on Observation Duty 6</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">カメラを切り替える → 異常を特定 → 部屋や種別を報告 → 未確認の場所を巡回する。</dd>
+            <dt>進行とリセット</dt><dd>時間は前進し、放置した異常が同時に積み上がる。失敗時は勤務をやり直す。</dd>
+            <dt>上達する技能</dt><dd>優先順位、複数の場所の配置記憶、報告の速さ。</dd>
+            <dt>境界と派生</dt><dd>移動方向で二択する型に対し、部屋・分類・報告の組み合わせが判断になる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="deduction">
+        <h3>証拠組み立て型の推理 <a class="anchor" href="#deduction" aria-label="証拠組み立て型の推理へのリンク">#</a></h3>
+        <p class="examples">Return of the Obra Dinn、The Case of the Golden Idol、The Roottrees are Dead</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">事件の痕跡を調べる → 複数の資料から仮説 → 人物・動機などを入力 → 整合性を確認。</dd>
+            <dt>進行とリセット</dt><dd>解いた関係から次の推論が可能になる。答えの確定方法は数件単位・事例単位などで異なる。</dd>
+            <dt>上達する技能</dt><dd>競合する仮説の除外、証言と物証を突き合わせる。</dd>
+            <dt>境界と派生</dt><dd>プレイヤーが判断を明示して検証する仕組みが、一本道で真相を読む構造と異なる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="knowledge">
+        <h3>知識ゲート探索（メトロイドブレイニア） <a class="anchor" href="#knowledge" aria-label="知識ゲート探索（メトロイドブレイニア）へのリンク">#</a></h3>
+        <p class="examples">Outer Wilds、Toki Tori 2+、TUNIC</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">行ける場所を観察 → ルールや手順を知る → 以前は見過ごした経路や操作を試す。</dd>
+            <dt>進行とリセット</dt><dd>世界が元に戻っても、謎の理解が残る設計と相性がいい。既知の手順で早期突破できる場合がある。</dd>
+            <dt>上達する技能</dt><dd>メモの接続、仮説を立てて実際の世界で検証する。</dd>
+            <dt>境界と派生</dt><dd>時間ループやアイテム取得は任意。進行を開く鍵がプレイヤーの知識にある点を指す。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="monitoring">
+        <h3>個人情報の選別・監視 <a class="anchor" href="#monitoring" aria-label="個人情報の選別・監視へのリンク">#</a></h3>
+        <p class="examples">Orwell: Keeping an Eye On You、Beholder</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">会話・記録・行動を見る → 手掛かりを選ぶ → 報告または保留 → 社会や人物の反応を追う。</dd>
+            <dt>進行とリセット</dt><dd>一度採用した情報が、その後の扱いや選べる行動を変える。</dd>
+            <dt>上達する技能</dt><dd>伝聞と事実を見分け、誰の視点が落ちたか検討する。</dd>
+            <dt>境界と派生</dt><dd>異変探しの観察と似るが、人に関する断片をどう文脈化し使うかに中心がある。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="if">
+        <h3>コマンド型インタラクティブ・フィクション <a class="anchor" href="#if" aria-label="コマンド型インタラクティブ・フィクションへのリンク">#</a></h3>
+        <p class="examples">Colossal Cave Adventure、Zork、Anchorhead</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">状況を文で読む → コマンドを入力 → 世界の応答から次の操作を推測。</dd>
+            <dt>進行とリセット</dt><dd>地図・語彙・持ち物の理解が増える。任意入力の幅と実際に反応する行動の差に作品の個性がある。</dd>
+            <dt>上達する技能</dt><dd>文脈から有効な動詞を探し、離れた場所の手掛かりを接続する。</dd>
+            <dt>境界と派生</dt><dd>文章主体という外見はノベルにも共通する。自由入力と世界モデルの反応がこちらの中心。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="physics-puzzle">
+        <h3>物理・空間パズル <a class="anchor" href="#physics-puzzle" aria-label="物理・空間パズルへのリンク">#</a></h3>
+        <p class="examples">Portal、The Talos Principle、Human: Fall Flat</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">空間の制約を読む → 物体や移動経路を変える → 試行で新しい相互作用を確認。</dd>
+            <dt>進行とリセット</dt><dd>部屋の解法と基本法則が次の問題への土台になる。解法の幅は作品によって大きく異なる。</dd>
+            <dt>上達する技能</dt><dd>空間を頭の中で変換し、結果を予測する。</dd>
+            <dt>境界と派生</dt><dd>雰囲気や操作が似ていても、物理の連鎖を自分で使うか観察するだけかで体験が変わる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="immersive">
+        <h3>イマーシブシム <a class="anchor" href="#immersive" aria-label="イマーシブシムへのリンク">#</a></h3>
+        <p class="examples">Ultima Underworld、System Shock、Deus Ex、Prey</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">目的と環境を把握 → 道具・技能・物理を組み合わせる → 反応に合わせて計画を修正する。</dd>
+            <dt>進行とリセット</dt><dd>世界状態や選択が残り、同じ目的に複数の経路・条件で達成できる。</dd>
+            <dt>上達する技能</dt><dd>各種システムを別の場所や用途に転用する。</dd>
+            <dt>境界と派生</dt><dd>一人称・ステルス・RPG要素をよく使う。横断的に使えるルールが複数の解決を生むかが肝になる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="horror">
+        <h3>サバイバルホラー <a class="anchor" href="#horror" aria-label="サバイバルホラーへのリンク">#</a></h3>
+        <p class="examples">Sweet Home、Alone in the Dark、Resident Evil</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">安全を確かめる → 探索と戦闘を選ぶ → 弾薬・回復・時間を節約しつつ経路を開く。</dd>
+            <dt>進行とリセット</dt><dd>一度使った物資は後の探索に響き、敵の配置や鍵の知識が再挑戦を助ける。</dd>
+            <dt>上達する技能</dt><dd>戦う相手を選ぶ、往復の経路を読む、探索に持つ物を絞る。</dd>
+            <dt>境界と派生</dt><dd>怖い演出は他のジャンルにもある。生き延びるための資源判断が恐怖を成立させる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="branching">
+        <h3>分岐ドラマ／選択型アドベンチャー <a class="anchor" href="#branching" aria-label="分岐ドラマ／選択型アドベンチャーへのリンク">#</a></h3>
+        <p class="examples">Life is Strange、Detroit: Become Human、80 Days</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">会話や手段を選ぶ → 状況・好感・所持資源が変わる → 変化した条件で次の場面を選ぶ。</dd>
+            <dt>進行とリセット</dt><dd>ロードや周回で別の展開を比較できる。長期的な影響に加え、同じ結末でも人間関係が変わることがある。</dd>
+            <dt>上達する技能</dt><dd>物語上の状況と人物の動機を読む。時間や予算を扱う作品では効率も加わる。</dd>
+            <dt>境界と派生</dt><dd>分岐の数だけで体験は決まらない。決定前に何が分かり、その結果をどの程度読み取れるかで手触りが変わる。</dd>
+        </dl>
+    </article>
+</section>
+<section class="genre-group" id="multiplayer">
+    <h2>対人・協力・非対称</h2>
+    <p>世界の複雑さに加え、相手が何を見ているか、何を知っているかを扱う型。</p>
+    <article class="entry" id="moba">
+        <h3>MOBA／DotA系 <a class="anchor" href="#moba" aria-label="MOBA／DotA系へのリンク">#</a></h3>
+        <p class="examples">Defense of the Ancients、League of Legends、Dota 2</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">ヒーローを選ぶ → レーンや中立地帯で育つ → 局地戦や目標を取り → 敵拠点を崩す。</dd>
+            <dt>進行とリセット</dt><dd>試合で能力・所持金が初期化され、ドラフトと知識が次戦に残る。</dd>
+            <dt>上達する技能</dt><dd>対面の駆け引き、視界管理、チームで戦う時間の見極め。</dd>
+            <dt>境界と派生</dt><dd>RTSの生産管理を縮め、個体の育成とチームの地図判断を同じ時間内に重ねる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="mmo">
+        <h3>持続世界型MMORPG <a class="anchor" href="#mmo" aria-label="持続世界型MMORPGへのリンク">#</a></h3>
+        <p class="examples">Ultima Online、EverQuest、World of Warcraft</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">クエスト・採集・協力戦 → 装備や技能を得る → 集団で難度の高い目標へ。</dd>
+            <dt>進行とリセット</dt><dd>キャラクターや仲間との関係がログインをまたいで残る。大型更新で到達点が変わる。</dd>
+            <dt>上達する技能</dt><dd>役割分担、共同体への参加、長期の育成計画。</dd>
+            <dt>境界と派生</dt><dd>大人数の同時対戦と比べ、同じ世界での経済・社会関係の持続が重要。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="hero">
+        <h3>役割分担型ヒーローシューター <a class="anchor" href="#hero" aria-label="役割分担型ヒーローシューターへのリンク">#</a></h3>
+        <p class="examples">Team Fortress 2、Overwatch、Marvel Rivals</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">役割を選ぶ → 目標を巡り位置取り → 技のタイミングを味方と合わせる。</dd>
+            <dt>進行とリセット</dt><dd>試合中の死亡から復帰し、攻守や編成を調整する。</dd>
+            <dt>上達する技能</dt><dd>味方の強みと敵の対抗策を読む。</dd>
+            <dt>境界と派生</dt><dd>MOBAと個性的な役割を共有する。射線・照準・遮蔽といった射撃の空間判断を強く残す。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="br">
+        <h3>バトルロイヤル <a class="anchor" href="#br" aria-label="バトルロイヤルへのリンク">#</a></h3>
+        <p class="examples">Arma系MOD、PUBG、Fortnite Battle Royale、Apex Legends</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">降下・出発地点を選ぶ → 装備を拾う → 危険域に押される前に移動 → 生存を争う。</dd>
+            <dt>進行とリセット</dt><dd>戦利品の大半は試合内。安全圏の変化が終盤の衝突を増やす。</dd>
+            <dt>上達する技能</dt><dd>交戦を避ける判断、終盤の位置、手に入った装備への適応。</dd>
+            <dt>境界と派生</dt><dd>脱出系では撤退で価値が確定する。こちらは試合の最後まで残る順位が中心になりやすい。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="extraction">
+        <h3>エクストラクションシューター <a class="anchor" href="#extraction" aria-label="エクストラクションシューターへのリンク">#</a></h3>
+        <p class="examples">Escape from Tarkov、Hunt: Showdown</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">装備を持ち込む → 現地で物資や目標を得る → 敵を避けるか戦うか判断 → 脱出する。</dd>
+            <dt>進行とリセット</dt><dd>持ち帰った物資が次回に影響する。敗北で失う装備量はモードや保険などの設計による。</dd>
+            <dt>上達する技能</dt><dd>撤退時点の判断、持ち込む資産量、他のプレイヤーの経路の予測。</dd>
+            <dt>境界と派生</dt><dd>戦闘に勝つことと資産を持ち帰ることが別々の目標になり、逃げること自体が勝ち筋になる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="social">
+        <h3>社会的推理／人狼系 <a class="anchor" href="#social" aria-label="社会的推理／人狼系へのリンク">#</a></h3>
+        <p class="examples">Mafia／人狼、Among Us、Town of Salem</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">役を隠して行動 → 観察から犯人像を立てる → 討議・投票 → 残った証拠で再評価。</dd>
+            <dt>進行とリセット</dt><dd>投票や脱落はラウンド内で累積し、次戦で役割と知識がリセットされる。</dd>
+            <dt>上達する技能</dt><dd>証言の矛盾、誰が何を見られたか、議論の空気を読む。</dd>
+            <dt>境界と派生</dt><dd>記録の整合性を解く推理に、相手が自ら情報を作って見せる駆け引きが加わる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="props">
+        <h3>物体擬態かくれんぼ／Prop Hunt系 <a class="anchor" href="#props" aria-label="物体擬態かくれんぼ／Prop Hunt系へのリンク">#</a></h3>
+        <p class="examples">Garry’s ModのProp Hunt、Witch It</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">物体に化ける → 周囲に自然な配置を作る → 探索者が疑わしい物を試す → 時間まで隠れる。</dd>
+            <dt>進行とリセット</dt><dd>ラウンドで役割を交代する。地図の普通の配置やよく使われる場所を互いに学ぶ。</dd>
+            <dt>上達する技能</dt><dd>背景の作法、物の向き、視線の通り方、自然な不自然さを読む。</dd>
+            <dt>境界と派生</dt><dd>配置だけでなく外見そのものをプレイヤーに作らせると、絵を描く技能も対戦に加わる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="paint-hide">
+        <h3>描画擬態かくれんぼ（分析上の呼称） <a class="anchor" href="#paint-hide" aria-label="描画擬態かくれんぼ（分析上の呼称）へのリンク">#</a></h3>
+        <p class="examples">めっちゃカメレオン</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">背景と見る角度を選ぶ → 体に模様を描く → ポーズを合わせる → 相手の目を逃れる。</dd>
+            <dt>進行とリセット</dt><dd>ラウンドごとに描画と配置をやり直し、描き方や相手の探し方が知識として残る。</dd>
+            <dt>上達する技能</dt><dd>色・輪郭・奥行き・視点を予測し、相手にとっての背景を作る。</dd>
+            <dt>境界と派生</dt><dd>Prop Huntとの比較から抽出した新しい型の候補。独立した後続作品で反復されるかが系譜を語る材料になる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="asym">
+        <h3>非対称追跡ホラー <a class="anchor" href="#asym" aria-label="非対称追跡ホラーへのリンク">#</a></h3>
+        <p class="examples">Dead by Daylight、Friday the 13th: The Game</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">追う側は痕跡を追う → 逃げる側は分散して目標を進める → お互いの位置と時間を読む。</dd>
+            <dt>進行とリセット</dt><dd>目標・捕まった回数・生存人数は試合内で進む。次戦で相手と配置が変わる。</dd>
+            <dt>上達する技能</dt><dd>味方の救助に使う時間、陽動、異なる視界や情報の読み合い。</dd>
+            <dt>境界と派生</dt><dd>非対称という人数・役割の設計に、追跡と共同目標を重ねた型。対称の鬼ごっこにも追跡はある。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="coop">
+        <h3>役割依存型の協力プレイ <a class="anchor" href="#coop" aria-label="役割依存型の協力プレイへのリンク">#</a></h3>
+        <p class="examples">Keep Talking and Nobody Explodes、Overcooked!、We Were Here</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">情報や作業を分担 → 相手に現状を伝える → 時間内に手順を合わせる。</dd>
+            <dt>進行とリセット</dt><dd>失敗すると区間を再試行。共有語彙や分担はチームの経験として残る。</dd>
+            <dt>上達する技能</dt><dd>短く伝える、混雑を避ける、作業の受け渡しを設計する。</dd>
+            <dt>境界と派生</dt><dd>協力人数より、別々の情報・権限・作業場所が一方だけでは解けない問題を作ることが重要。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="autobattler">
+        <h3>オートバトラー <a class="anchor" href="#autobattler" aria-label="オートバトラーへのリンク">#</a></h3>
+        <p class="examples">Dota Auto Chess、Teamfight Tactics</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">候補からユニットを買う → 配置と役割を決める → 自動戦闘を観察 → 資金を再配分。</dd>
+            <dt>進行とリセット</dt><dd>対戦中は経済と体力を引き継ぎ、試合終了で編成が消える。</dd>
+            <dt>上達する技能</dt><dd>確率、資金を使う時点、編成と配置、対戦相手の観察。</dd>
+            <dt>境界と派生</dt><dd>戦闘の直接操作を離れ、戦闘が起こる前の設計の正しさを結果から学ぶ。</dd>
+        </dl>
+    </article>
+</section>
+<section class="genre-group" id="challenges">
+    <h2>競技・短時間の課題</h2>
+    <p>一手、一曲、一試合など、比較的はっきりした単位で結果を突き詰める型。</p>
+    <article class="entry" id="falling">
+        <h3>落ち物パズル <a class="anchor" href="#falling" aria-label="落ち物パズルへのリンク">#</a></h3>
+        <p class="examples">Tetris、ぷよぷよ、Dr. Mario</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">次に来るピースを読む → 回転して置く → 消去条件を満たし盤面を整える。</dd>
+            <dt>進行とリセット</dt><dd>積み過ぎで終了。速度上昇や相手の妨害で、先を考えられる時間が変わる。</dd>
+            <dt>上達する技能</dt><dd>盤面を保つ配置、将来の連鎖、緊急時の修復。</dd>
+            <dt>境界と派生</dt><dd>同じ落下入力でも、行を消す、色をつなぐ、連鎖で対戦するなどで最適な積み方が変わる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="sokoban">
+        <h3>押し出し型パズル（倉庫番系） <a class="anchor" href="#sokoban" aria-label="押し出し型パズル（倉庫番系）へのリンク">#</a></h3>
+        <p class="examples">倉庫番、Stephen’s Sausage Roll、A Monster’s Expedition</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">手順を推測 → 物体を押して配置を変える → 詰みを発見 → 手順を戻して組み直す。</dd>
+            <dt>進行とリセット</dt><dd>盤面や目標が問題単位で切り替わる。取り消しで探索のコストを抑える作品が多い。</dd>
+            <dt>上達する技能</dt><dd>数手先の到達可能性、押した後に入れる場所、不可逆な配置を読む。</dd>
+            <dt>境界と派生</dt><dd>時間制限が加わると操作練習の比重が上がる。ここでは手の不可逆性を扱う。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="rhythm">
+        <h3>譜面型リズムアクション <a class="anchor" href="#rhythm" aria-label="譜面型リズムアクションへのリンク">#</a></h3>
+        <p class="examples">beatmania、Dance Dance Revolution、太鼓の達人</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">曲の拍や譜面を読む → タイミングに合わせて入力 → 判定から精度を直す。</dd>
+            <dt>進行とリセット</dt><dd>一曲で採点される。譜面を覚え、速度設定や運指を調整して再挑戦する。</dd>
+            <dt>上達する技能</dt><dd>拍を内面化する、複数の入力を分離して読む、身体を正確に動かす。</dd>
+            <dt>境界と派生</dt><dd>曲を選んで採点する型と、探索や戦闘そのものが拍の制約を受ける型がある。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="simracing">
+        <h3>車両挙動を読むレースシミュレーション <a class="anchor" href="#simracing" aria-label="車両挙動を読むレースシミュレーションへのリンク">#</a></h3>
+        <p class="examples">Gran Turismo、Assetto Corsa、iRacing</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">進入速度を決める → ブレーキ・旋回・加速をつなぐ → セクタータイムから改善する。</dd>
+            <dt>進行とリセット</dt><dd>周回で燃料・タイヤ・順位が変化し、コース自体は学習の基準として繰り返される。</dd>
+            <dt>上達する技能</dt><dd>荷重移動の予測、ライン取り、一周を安定して再現する。</dd>
+            <dt>境界と派生</dt><dd>アイテムや位置補正の比重が高いカートレースでは、タイム以外の対人判断が強くなる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="kart">
+        <h3>アイテム対戦型カートレース <a class="anchor" href="#kart" aria-label="アイテム対戦型カートレースへのリンク">#</a></h3>
+        <p class="examples">Super Mario Kart、Crash Team Racing、Sonic &amp; All-Stars Racing Transformed</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">コースを走る → アイテムを取り使う → 逆転や妨害に反応して走路を変える。</dd>
+            <dt>進行とリセット</dt><dd>順位の変動は試合内。ショートカットとアイテムを使う場所を繰り返し学ぶ。</dd>
+            <dt>上達する技能</dt><dd>コース取りに加え、相手の位置とアイテムの切り時を読む。</dd>
+            <dt>境界と派生</dt><dd>同じ周回レースでも、車両挙動の精緻さより接戦での順位変化を中心に設計できる。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="td">
+        <h3>タワーディフェンス <a class="anchor" href="#td" aria-label="タワーディフェンスへのリンク">#</a></h3>
+        <p class="examples">Desktop Tower Defense、Bloons TD、Plants vs. Zombies</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">敵の経路を読む → 防衛設備を設置・強化 → 波をしのぐ → 次の波に向け再投資。</dd>
+            <dt>進行とリセット</dt><dd>敵の編成が波ごとに変わり、防衛網と資金の残りが次の判断を制約する。</dd>
+            <dt>上達する技能</dt><dd>射程、相乗効果、設置順、将来の敵への資金配分。</dd>
+            <dt>境界と派生</dt><dd>工場型も配置を扱うが、こちらは定期的に到来する危機に耐えるための設計が中心。</dd>
+        </dl>
+    </article>
+    <article class="entry" id="sports">
+        <h3>集団球技シミュレーション <a class="anchor" href="#sports" aria-label="集団球技シミュレーションへのリンク">#</a></h3>
+        <p class="examples">FIFA／EA SPORTS FC、eFootball、NBA 2K</p>
+        <dl>
+            <dt>ゲームループ</dt><dd class="loop">ボールと周囲を見る → 受け渡しや移動で空間を作る → 得点を狙い守備へ切り替える。</dd>
+            <dt>進行とリセット</dt><dd>試合で得点と残り時間が進む。長期モードでは選手と編成も変わる。</dd>
+            <dt>上達する技能</dt><dd>スペースを作る、パスやシュートのタイミング、守備への切り替え。</dd>
+            <dt>境界と派生</dt><dd>監督型ゲームでは、試合中の直接操作を減らし起用・戦術・育成に判断を置く。</dd>
+        </dl>
+    </article>
+</section>
+    </main>
+    <footer class="site-footer"><a href="./index.html">ゲームジャンルの系譜</a> <span>Oshotaのメモ</span></footer>
+</body>
+</html>
