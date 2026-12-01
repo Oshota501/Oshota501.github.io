@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自然言語処理 第2回 小テスト — 演習</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="./quiz.js"></script>
+</head>
+<body>
+<div id="scorebar">
+    <div class="sc">
+        <span>本問 <b id="sc-main">0</b> / <span id="sc-main-total">0</span> 正解<small>(解答済 <span id="sc-main-done">0</span>)</small></span>
+        <span>応用 <b id="sc-app">0</b> / <span id="sc-app-total">0</span> 正解<small>(解答済 <span id="sc-app-done">0</span>)</small></span>
+    </div>
+    <div class="ctl">
+        <label><input type="checkbox" id="only-todo"> 未解答・不正解のみ表示</label>
+        <button type="button" id="reset">リセット</button>
+    </div>
+</div>
+<main>
+<nav class="pn">
+    <a href="/memo/index.html">← メモ一覧へ</a>
+    <a href="#q14">第14問へ</a>
+</nav>
+
+<header class="sheet-head">
+    <div class="sheet-title">自然言語処理<br>第2回 小テスト</div>
+    <p class="inst">各設問について、解答群がある場合は、最も適切な選択肢の番号を解答用紙の該当欄にマークせよ。解答群がない場合は、解答欄にあてはまる数値(必要に応じてマイナス符号を含む)を解答用紙の該当欄にマークせよ。</p>
+</header>
+
+<div class="box-k howto">
+    <span class="t">使い方</span>
+    選択肢を選んで <b>「決定」</b> を押すと、すぐに正誤と正解が表示されます。その設問の解答群をすべて決定すると、<span class="b">解説</span>と<span class="r">応用問題</span>が開きます。<br>
+    第14問は数値を選ぶ形式にしてあります(分子・分母をそれぞれ 0〜9 から選択)。<br>
+    <small>※ 正解は講義内容から作成したもので、公式の解答ではありません。</small>
+</div>
+
+<div id="quiz"></div>
+
+<nav class="pn">
+    <a href="/memo/index.html">← メモ一覧へ</a>
+    <a href="#">ページ先頭へ ↑</a>
+</nav>
+</main>
+</body>
+</html>
