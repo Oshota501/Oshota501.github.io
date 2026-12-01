@@ -1,0 +1,235 @@
+.studio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+    margin-block: 1.25rem;
+    padding: .8rem;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+}
+.studio-controls fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem .85rem;
+    min-inline-size: 0;
+    margin: 0;
+    border: 1px solid var(--rule);
+    padding: .2rem .65rem .5rem;
+}
+.studio-controls legend { padding-inline: .3rem; color: var(--muted); }
+.studio-controls label { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; }
+.studio-controls input { accent-color: var(--accent); }
+.studio-controls p { flex-basis: 100%; margin: 0; }
+
+.study-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+    margin-block: 1.15rem;
+}
+.study-card, .study-figure {
+    min-inline-size: 0;
+    margin: 0;
+    padding: clamp(.75rem, 2vw, 1rem);
+    border: 1px solid var(--rule);
+    background: var(--panel);
+}
+.study-card h3, .study-figure figcaption { margin: 0 0 .75rem; }
+.study-card p:last-child { margin-block-end: 0; }
+
+.specimen {
+    --sky: #112936;
+    --land: #14232d;
+    --ink: #f8f5e6;
+    --edge: #456371;
+    --signal: #89e0dc;
+    --window-off: #37474c;
+    --window-on: #ffe899;
+    --housing: #203d47;
+    --grid: #91c5c221;
+    --line-color: #b9f6ee;
+    inline-size: 100%;
+    container-type: inline-size;
+}
+[data-size="compact"] .specimen { inline-size: min(100%, 10rem); }
+.poster {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--edge);
+    color: var(--ink);
+    background: var(--sky);
+}
+.poster-title {
+    position: absolute;
+    z-index: 2;
+    inset: 9% auto auto 8%;
+    font-size: 11cqi;
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: .075em;
+}
+.moon {
+    position: absolute;
+    inset: 11% 12% auto auto;
+    inline-size: 13%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--signal);
+}
+.terrain {
+    position: absolute;
+    inset: 26% 0 0;
+    background: var(--land);
+    clip-path: polygon(0 55%, 18% 32%, 35% 50%, 54% 40%, 71% 57%, 90% 27%, 100% 40%, 100% 100%, 0 100%);
+}
+.buildings {
+    position: absolute;
+    z-index: 1;
+    inset: auto 12% 17% 27%;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    block-size: 38%;
+}
+.buildings i {
+    --window: var(--window-off);
+    display: block;
+    inline-size: 15%;
+    block-size: 44%;
+    border: 1px solid var(--edge);
+    background: radial-gradient(ellipse at center, var(--window) 34%, transparent 39%) 0 0 / 3.4cqi 3.4cqi, var(--housing);
+}
+.buildings i:nth-child(2) { block-size: 73%; }
+.buildings i:nth-child(3) { block-size: 38%; }
+.buildings i:nth-child(4) { block-size: 96%; }
+.buildings i:nth-child(5) { block-size: 57%; }
+[data-line="on"] .buildings i, .contradiction .buildings i { --window: var(--window-on); }
+
+.wire {
+    position: absolute;
+    z-index: 2;
+    inset: auto 21% 16% 21%;
+    display: flex;
+    justify-content: space-between;
+}
+.wire i {
+    inline-size: 42%;
+    block-size: max(2px, .78cqi);
+    background: var(--line-color);
+}
+[data-line="on"] .wire i { inline-size: 50.2%; }
+.terminal {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 16%;
+    inline-size: 6.7%;
+    aspect-ratio: 1;
+    border: max(2px, .6cqi) solid var(--line-color);
+    border-radius: 50%;
+    background: var(--land);
+    transform: translateY(50%);
+}
+.source-terminal { inset-inline-start: 18%; background: var(--signal); }
+.target-terminal { inset-inline-end: 18%; }
+[data-line="on"] .target-terminal, .contradiction .target-terminal { background: var(--window-on); }
+.poster-detail {
+    position: absolute;
+    inset: auto 11% 1% auto;
+    font-size: 3.1cqi;
+    letter-spacing: .12em;
+    font-weight: 700;
+    color: var(--ink);
+}
+[data-size="compact"] .poster-detail { display: none; }
+
+.schematic .poster {
+    background: repeating-linear-gradient(90deg, transparent 0 5.85cqi, var(--grid) 5.85cqi 6cqi),
+        repeating-linear-gradient(0deg, transparent 0 5.85cqi, var(--grid) 5.85cqi 6cqi), var(--sky);
+}
+.schematic .moon {
+    border: 1px solid var(--edge);
+    border-radius: 0;
+    background: repeating-linear-gradient(135deg, transparent 0 1.1cqi, var(--edge) 1.1cqi 1.45cqi);
+}
+.schematic .terrain { display: none; }
+
+.pixel {
+    --sky: #292849;
+    --land: #302c56;
+    --ink: #fff2bd;
+    --edge: #7870a6;
+    --line-color: #c0e3ff;
+    --signal: #a7abff;
+    --housing: #3a3158;
+    --window-off: #5a5071;
+    --window-on: #ffcb76;
+}
+.pixel .poster {
+    background: repeating-linear-gradient(0deg, transparent 0 9.6cqi, #7766a420 9.6cqi 10cqi), linear-gradient(#282446 58%, #5c4568);
+}
+.pixel .moon {
+    border-radius: 0;
+    clip-path: polygon(25% 0, 75% 0, 75% 15%, 90% 15%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 85%, 75% 85%, 75% 100%, 25% 100%, 25% 85%, 10% 85%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 15%, 25% 15%);
+    background: #fbb078;
+}
+.pixel .terrain { clip-path: polygon(0 54%, 13% 54%, 13% 44%, 30% 44%, 30% 58%, 58% 58%, 58% 35%, 72% 35%, 72% 45%, 83% 45%, 83% 24%, 100% 24%, 100% 100%, 0 100%); }
+.pixel .buildings i {
+    background: repeating-linear-gradient(90deg, transparent 0 1.6cqi, var(--housing) 1.6cqi 3.1cqi),
+        repeating-linear-gradient(0deg, var(--housing) 0 1.3cqi, var(--window) 1.3cqi 2.7cqi, var(--housing) 2.7cqi 3.6cqi);
+}
+.pixel .terminal { border-radius: 0; }
+
+.paper {
+    --sky: #e6c88f;
+    --land: #4b6258;
+    --ink: #232f29;
+    --edge: #776a52;
+    --line-color: #fff0bf;
+    --signal: #f9da98;
+    --housing: #3b4f4b;
+    --window-off: #657d70;
+    --window-on: #ffe092;
+}
+.paper .poster {
+    background: repeating-linear-gradient(20deg, transparent 0 .6cqi, #5448380a .6cqi .8cqi), var(--sky);
+}
+.paper .moon { background: #ab533d; box-shadow: -.9cqi .75cqi #79513e3b; }
+.paper .terrain {
+    clip-path: polygon(0 34%, 21% 42%, 32% 27%, 51% 47%, 63% 25%, 80% 41%, 95% 19%, 100% 29%, 100% 100%, 0 100%);
+    background: repeating-linear-gradient(145deg, transparent 0 1.35cqi, #222b220d 1.35cqi 1.6cqi), var(--land);
+}
+.paper .buildings i:nth-child(odd) { transform: rotate(4deg) translateY(2%); }
+.paper .buildings i:nth-child(even) { transform: rotate(-3deg); }
+.paper .poster-detail { color: #fff5d4; }
+
+.atmosphere {
+    --sky: #192c43;
+    --land: #0f1b2b;
+    --ink: #fff5ec;
+    --edge: #4c6378;
+    --line-color: #acedff;
+    --signal: #9cd9ff;
+    --housing: #20334a;
+    --window-off: #475263;
+    --window-on: #ffc999;
+}
+.atmosphere .poster {
+    background: radial-gradient(ellipse at 83% 61%, #b16d68 0, transparent 45%), linear-gradient(#142234, #495c7d);
+}
+.atmosphere .moon { background: #ffb2a5; box-shadow: 0 0 8cqi #ff9a9f8c; }
+.atmosphere .terrain {
+    clip-path: polygon(0 52%, 8% 32%, 18% 54%, 38% 46%, 62% 70%, 76% 40%, 100% 55%, 100% 100%, 0 100%);
+}
+.atmosphere .buildings i { border-color: #293d53; }
+[data-line="on"] .atmosphere .buildings { filter: drop-shadow(0 0 1.7cqi #ffc59a72); }
+
+details.callout { margin-block: 1.25rem; }
+details.callout summary { cursor: pointer; font-weight: 700; }
+details.callout p { margin-block-end: 0; }
+@media (max-width: 42rem) {
+    .study-grid { grid-template-columns: minmax(0, 1fr); }
+    [data-size="compact"].study-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+}
