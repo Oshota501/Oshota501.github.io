@@ -1,0 +1,81 @@
+:root {
+  --blue: #1b48a0;
+  --red: #a62435;
+  --line: #242424;
+  --muted: #5a5a5a;
+  color: #171717;
+  background: #fff;
+  font: 16px/1.7 system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 90px; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+main { max-width: 900px; margin: auto; padding: 14px 18px 48px; }
+a { color: var(--blue); }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.scorebar {
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 4px 20px;
+  padding: 8px 16px; border-bottom: 2px solid var(--line); background: #fff;
+  font-size: .86rem;
+}
+.score, .controls, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.score b { font-size: 1.1em; }
+.score small { color: var(--muted); font-size: inherit; }
+.controls button { border: 1px solid var(--line); padding: 1px 9px; background: #fff; color: inherit; }
+header { margin: 20px 0 26px; }
+h1 { margin: 0 0 18px; text-align: center; font-size: clamp(1.45rem, 4vw, 1.9rem); line-height: 1.4; }
+header p { margin: 6px 0; }
+.question { border-top: 2px solid var(--line); padding: 17px 0 26px; }
+.question h2 { font-size: 1.08rem; margin: 0 0 6px; }
+.question h2 .status { font-size: .79rem; margin-left: 12px; }
+.prompt { margin: 0 0 12px; }
+.slot { display: inline-block; text-align: center; min-width: 3.35em; padding: 0 .38em; vertical-align: baseline; border: 1px solid currentColor; font-weight: 700; }
+fieldset { min-width: 0; margin: 10px 0 14px; padding: 0; border: 0; }
+legend { font-size: .9rem; font-weight: 700; padding: 0; }
+.options { display: grid; gap: 5px; margin: 5px 0 9px; }
+.options.short { grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr)); }
+.option { display: flex; align-items: baseline; gap: .55em; min-width: 0; border: 1px solid #858585; padding: 4px 8px; cursor: pointer; }
+.option:has(input:checked) { outline: 2px solid currentColor; outline-offset: -2px; }
+.option:has(input:disabled) { cursor: default; }
+.option input { margin: 0; accent-color: var(--blue); }
+.option.ok { border-color: var(--blue); background: #edf3ff; }
+.option.bad { border-color: var(--red); background: #fff0f1; }
+.answer-line, .fractions { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.decide { padding: 2px 14px; border: 1px solid var(--line); background: var(--line); color: #fff; font-weight: 650; }
+.decide:disabled { color: #626262; background: #f4f4f4; border-color: #bcbcbc; }
+.ok { color: var(--blue); }
+.bad { color: var(--red); }
+.result { font-weight: 700; }
+.reveal { margin-top: 18px; }
+.explanation, .application { border: 1px solid; padding: 8px 12px; margin: 10px 0 0; }
+.explanation { border-color: var(--blue); }
+.application { border-color: var(--red); }
+.explanation h3, .application h3 { margin: 0; font-size: 1rem; }
+.explanation h3 { color: var(--blue); }
+.application h3 { color: var(--red); }
+.explanation p, .application p { margin: 5px 0; }
+.table-wrap { overflow-x: auto; margin: 10px 0; }
+.transitions { border-collapse: collapse; font-size: .91rem; }
+.transitions caption { font-weight: 700; text-align: left; margin-bottom: 3px; }
+.transitions td, .transitions th { border: 1px solid #535353; padding: 3px 7px; text-align: center; min-width: 3em; white-space: nowrap; }
+.transitions th { background: #f2f2f2; }
+.blank { background: #f3f6fb; }
+.corpus { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.variant { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; }
+.variant select, .fractions select { border: 1px solid #555; color: inherit; background: #fff; padding: 2px 5px; }
+.count { color: var(--muted); font-size: .88em; }
+footer { margin-top: 15px; padding-top: 10px; border-top: 1px solid #bbb; }
+footer nav + nav { margin-top: 8px; }
+@media (max-width: 570px) {
+  :root { font-size: 15px; }
+  html { scroll-padding-top: 112px; }
+  main { padding-inline: 12px; }
+  .scorebar { padding-inline: 12px; }
+  .slot { min-width: 2.7em; padding-inline: .22em; }
+  .transitions td, .transitions th { padding-inline: 4px; }
+}
