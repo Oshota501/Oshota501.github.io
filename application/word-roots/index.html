@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fc">
+  <meta name="description" content="接頭辞からインド・ヨーロッパ祖語まで。6章のレッスンとクイズで、英単語を語源から学べる日本語の学習サイト。">
+  <title>Word Roots | 英単語を語源から学ぶ</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./icons.js"></script>
+  <script defer src="./curriculum.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">本文へ移動</a>
+  <button id="mobile-overlay" class="mobile-overlay" type="button" aria-label="メニューを閉じる" tabindex="-1"></button>
+  <aside class="sidebar" id="sidebar" aria-label="サイドメニュー">
+    <a class="brand" href="#home" aria-label="Word Roots 学習ホーム">
+      <span class="brand-icon" data-icon="brand" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-title" lang="en">Word Roots</span>
+        <span class="brand-subtitle">英単語の語源学習</span>
+      </span>
+    </a>
+    <nav class="navigation" aria-label="学習メニュー">
+      <a class="sidebar-link home-link" href="#home" id="home-nav" data-home-nav aria-current="page">
+        <span class="sidebar-link-icon" data-icon="home" aria-hidden="true"></span>
+        <span class="sidebar-link-label">学習ホーム</span>
+      </a>
+      <h2 class="sidebar-label">カリキュラム</h2>
+      <div id="sidebar-nav" class="sidebar-nav"></div>
+    </nav>
+    <section class="sidebar-progress" aria-labelledby="progress-title">
+      <div class="progress-header">
+        <span class="progress-icon" data-icon="activity" aria-hidden="true"></span>
+        <h2 id="progress-title">学習の進捗</h2>
+        <span id="progress-count">0 / 6</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="progress-fill"></span></div>
+      <p>クイズに全問正解すると章を修了</p>
+    </section>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-location">
+        <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="sidebar" data-icon="menu"></button>
+        <span class="topbar-home-icon" data-icon="home" aria-hidden="true"></span>
+        <span class="location-label" data-current-page>学習ホーム</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="search-trigger" data-search>
+          <span data-icon="search" aria-hidden="true"></span>
+          <span class="search-label">単語・語根を検索</span>
+          <kbd aria-hidden="true">/</kbd>
+        </button>
+        <button type="button" class="icon-button bookmarks-trigger" data-bookmarks aria-label="ブックマーク" title="ブックマーク" data-icon="bookmark"></button>
+      </div>
+    </header>
+    <main class="main-content" id="main-content" tabindex="-1">
+      <div id="home-view">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-art" aria-hidden="true"></div>
+          <div class="hero-content">
+            <div class="hero-eyebrow" lang="en"><span></span> ENGLISH ETYMOLOGY</div>
+            <h1 id="hero-title">英単語を、<br>語源から学ぶ。</h1>
+            <p>接頭辞からインド・ヨーロッパ祖語まで。<br class="hero-break">単語の成り立ちをたどり、意味のつながりを見つけよう。</p>
+            <a class="button hero-button" href="#chapter/prefixes" data-continue>
+              <span data-icon="book" aria-hidden="true"></span>
+              <span data-continue-label>学習をはじめる</span>
+              <span class="hero-arrow" data-icon="arrow-right" aria-hidden="true"></span>
+            </a>
+          </div>
+        </section>
+        <section class="curriculum" id="curriculum" aria-labelledby="curriculum-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="curriculum-title">カリキュラム</h2>
+              <p>語のパーツから言語の歴史まで、6つの章を順に学べます。</p>
+            </div>
+            <span class="chapter-total"><span data-icon="layers" aria-hidden="true"></span> 全6章</span>
+          </div>
+          <div class="chapter-grid" id="chapter-grid"></div>
+        </section>
+      </div>
+      <div id="detail-view" hidden></div>
+      <noscript><p class="noscript">レッスンを表示するには、ブラウザで JavaScript を有効にしてください。</p></noscript>
+      <footer class="main-footer">
+        <span lang="en">Word Roots</span>
+        <span>学習の進捗とブックマークは、このブラウザに保存されます。</span>
+      </footer>
+    </main>
+  </div>
+  <dialog id="utility-dialog" class="utility-dialog"></dialog>
+</body>
+</html>
