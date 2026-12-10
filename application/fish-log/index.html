@@ -20,7 +20,7 @@
 </head>
 <body>
 <header><div class="wrap"><nav class="top" aria-label="ページ移動"><span class="brand">FISH NOTES / 魚の記録</span><a href="../">← アプリ一覧へ</a></nav><div class="hero"><span class="eyebrow">A PERSONAL FISH JOURNAL</span><h1>魚と、出会う。</h1><p>食べた魚、これから食べたい魚。<br>ひとつずつ、記録を集めていく場所。</p><p class="sub">A little log of fish &amp; flavors.</p></div></div></header>
-<main class="wrap"><div class="notice">掲載中の3種は表示確認用のサンプルです。食べた経験や感想は実際の記録ではありません。</div><div class="toolbar"><div><h2>Collection</h2><p>魚の名前や分類から探せます。</p></div><div class="controls"><label class="search" for="search">魚を検索<input id="search" type="search" placeholder="和名・学名・分類など" autocomplete="off"></label><label class="control" for="sort">並び替える項目<select id="sort"><option value="original">登録順</option><option value="和名">和名</option><option value="学名">学名</option><option value="生食">生食</option><option value="その他の調理">その他の調理</option><option value="おいしさ">おいしさ</option><option value="アクセシビリティ">入手しやすさ</option><option value="目">目</option><option value="科">科</option><option value="綱">綱</option><option value="説明・感想">説明・感想</option></select></label><label class="control" for="direction">順序<select id="direction"><option value="asc">昇順</option><option value="desc">降順</option></select></label></div></div><div id="status" role="status" aria-live="polite">データを読み込んでいます…</div><div id="content" hidden><section class="section" aria-labelledby="eaten-title"><div class="section-heading"><div><div class="small">01 / TASTED</div><h2 id="eaten-title">食べたことのある魚</h2></div><span class="count" id="eaten-count"></span></div><div id="eaten" class="grid"></div></section><section class="section want" aria-labelledby="want-title"><div class="section-heading"><div><div class="small">02 / WISH LIST</div><h2 id="want-title">これから食べたい魚</h2></div><span class="count" id="want-count"></span></div><div id="want" class="grid"></div></section></div></main>
+<main class="wrap"><div class="toolbar"><div><h2>Collection</h2><p>魚の名前や分類から探せます。</p></div><div class="controls"><label class="search" for="search">魚を検索<input id="search" type="search" placeholder="和名・学名・分類など" autocomplete="off"></label><label class="control" for="sort">並び替える項目<select id="sort"><option value="original">登録順</option><option value="和名">和名</option><option value="学名">学名</option><option value="生食">生食</option><option value="その他の調理">その他の調理</option><option value="おいしさ">おいしさ</option><option value="アクセシビリティ">入手しやすさ</option><option value="目">目</option><option value="科">科</option><option value="綱">綱</option><option value="説明・感想">説明・感想</option></select></label><label class="control" for="direction">順序<select id="direction"><option value="asc">昇順</option><option value="desc">降順</option></select></label></div></div><div id="status" role="status" aria-live="polite">データを読み込んでいます…</div><div id="content" hidden><section class="section" aria-labelledby="eaten-title"><div class="section-heading"><div><div class="small">01 / TASTED</div><h2 id="eaten-title">食べたことのある魚</h2></div><span class="count" id="eaten-count"></span></div><div id="eaten" class="grid"></div></section><section class="section want" aria-labelledby="want-title"><div class="section-heading"><div><div class="small">02 / WISH LIST</div><h2 id="want-title">これから食べたい魚</h2></div><span class="count" id="want-count"></span></div><div id="want" class="grid"></div></section></div></main>
 <footer><div class="wrap"><span>FISH NOTES — 魚の記録</span><a href="../">アプリ一覧に戻る</a></div></footer>
 <script>
 // CSV supports quoted commas, escaped quotes, and newlines inside quoted fields.
@@ -48,7 +48,8 @@ function readFish(text) {
   return rows.map((row, i) => {
     if (row.length !== names.length) throw new Error(`${i + 2}行目の列数を確認してください。`);
     const f = Object.fromEntries(names.map((name, n) => [name, row[n].trim()]));
-    if (!f['和名'] || !['true','false'].includes(f['生食'].toLowerCase()) || !['true','false'].includes(f['その他の調理'].toLowerCase())) throw new Error(`${i + 2}行目の和名とtrue / falseを確認してください。`);
+    const flags = [f['生食'].toLowerCase(), f['その他の調理'].toLowerCase()];
+    if (!f['和名'] || flags.some(v => !['true','false',''].includes(v)) || (!flags.includes('true') && flags.includes(''))) throw new Error(`${i + 2}行目の和名と食べた経験を確認してください。未確認を空欄にできるのは、もう一方がtrueの場合です。`);
     const rating = f['おいしさ'], access = f['アクセシビリティ'];
     if ((rating && !/^[1-5]$/.test(rating)) || (access && (!Number.isFinite(Number(access)) || Number(access) < 0 || Number(access) > 1))) throw new Error(`${i + 2}行目の評価またはアクセシビリティを確認してください。`);
     f.raw = f['生食'].toLowerCase() === 'true'; f.cooked = f['その他の調理'].toLowerCase() === 'true'; return f;
@@ -77,7 +78,7 @@ function render(fish) {
   const query = el('search').value.trim().toLocaleLowerCase();
   const filtered = fish.filter(f => headers.some(h => f[h].toLocaleLowerCase().includes(query)));
   for (const [id, list] of [['eaten',filtered.filter(f => f.raw || f.cooked)],['want',filtered.filter(f => !f.raw && !f.cooked)]]) {
-    const grid = el(id); grid.replaceChildren(); el(`${id}-count`).textContent = `${list.length} 種`;
+    const grid = el(id); grid.replaceChildren(); el(`${id}-count`).textContent = `${list.length} 件`;
     if (!list.length) grid.append(node('p','empty',query ? '該当する魚は見つかりませんでした。' : 'まだ魚が登録されていません。'));
     sortFish(list, fish, el('sort').value, el('direction').value).forEach(f => grid.append(card(f, fish.indexOf(f))));
   }
