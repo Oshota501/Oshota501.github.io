@@ -1,0 +1,4 @@
+和名,学名,生食,その他の調理,おいしさ,アクセシビリティ,目,科,綱,説明・感想
+マアジ,Trachurus japonicus,true,true,4,0.9,アジ目,アジ科,条鰭綱,サンプル：刺身や塩焼きで楽しむ。
+マサバ,Scomber japonicus,false,true,4,0.8,サバ目,サバ科,条鰭綱,サンプル：焼き魚や味噌煮で楽しむ。
+アカムツ,Doederleinia berycoides,false,false,,0.3,スズキ目,ホタルジャコ科,条鰭綱,サンプル：いつか食べてみたい魚。
