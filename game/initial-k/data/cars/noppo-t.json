@@ -1,0 +1,156 @@
+{
+  "id": "noppo-t",
+  "name": "ノッポ T",
+  "nameEn": "NOPPO T",
+  "maker": "暁野自動車",
+  "makerEn": "AKENO",
+  "catch": "背は高く、腰は低く。",
+  "description": "背の高い街乗りワゴンに、小さなターボを積んだ一台。低回転から粘るエンジンが重い車体を押し出す。カーブの手前でしっかり減速し、ロールが落ち着いてから踏み込もう。",
+  "model": {
+    "body": "models/noppo-t.glb",
+    "bodyLod": "models/noppo-t-lod.glb",
+    "wheel": "models/wheel-six.glb",
+    "wheelLod": "models/wheel-six-lod.glb"
+  },
+  "colors": [
+    {
+      "id": "jade",
+      "name": "青磁ミント",
+      "base": "#479799",
+      "flip": "#236065",
+      "metallic": 0.32,
+      "roof": "#eeeade"
+    },
+    {
+      "id": "white",
+      "name": "月白ホワイト",
+      "base": "#d8dde2",
+      "flip": "#aebccc",
+      "metallic": 0.18,
+      "roof": "#0b0c0e",
+      "accent": "#b01216"
+    },
+    {
+      "id": "blue",
+      "name": "深夜ブルー",
+      "base": "#0c2f7e",
+      "flip": "#1b1450",
+      "metallic": 0.75,
+      "rim": "#c9a45a"
+    },
+    {
+      "id": "yellow",
+      "name": "蛍イエロー",
+      "base": "#d6b400",
+      "flip": "#9a7a00",
+      "metallic": 0.12,
+      "rim": "#1c1d20"
+    },
+    {
+      "id": "black",
+      "name": "墨ブラック",
+      "base": "#0a0b0d",
+      "flip": "#1a1c26",
+      "metallic": 0.6,
+      "rim": "#b9bcc0"
+    }
+  ],
+  "body": {
+    "length": 3.395,
+    "width": 1.475,
+    "height": 1.78,
+    "wheelbase": 2.52,
+    "trackFront": 1.295,
+    "trackRear": 1.295,
+    "frontOverhang": 0.54,
+    "cgHeight": 0.56,
+    "mass": 880,
+    "frontWeight": 0.59,
+    "yawInertia": 0.219,
+    "lamps": {
+      "front": [0.48, 0.79, 1.84],
+      "rear": [0.66, 1.22, -1.64]
+    }
+  },
+  "engine": {
+    "torque": [
+      [800, 38],
+      [1500, 74],
+      [2000, 94],
+      [2600, 104],
+      [3200, 103],
+      [4000, 99],
+      [4500, 94],
+      [5000, 88],
+      [5500, 81],
+      [6000, 74.9],
+      [6500, 67],
+      [7000, 56],
+      [7500, 41],
+      [8000, 0]
+    ],
+    "idle": 950,
+    "redline": 7000,
+    "limiter": 7300,
+    "inertia": 0.046,
+    "braking": 24,
+    "turboLag": 0.26,
+    "cylinders": 3,
+    "powerPs": 64,
+    "torqueKgm": 10.6,
+    "displacement": 658
+  },
+  "transmission": {
+    "gears": [
+      3.545,
+      2.105,
+      1.48,
+      1.107,
+      0.866
+    ],
+    "final": 5.08,
+    "reverse": 3.3,
+    "shiftTime": 0.2,
+    "efficiency": 0.92
+  },
+  "drive": "FF",
+  "lsd": 0.26,
+  "tires": {
+    "radius": 0.281,
+    "width": 0.165,
+    "label": "165/55R15",
+    "mu": 1.07,
+    "stiffness": 12
+  },
+  "suspension": {
+    "rollFront": 0.56,
+    "rollDeg": 4.8,
+    "pitchDeg": 2.9,
+    "freq": 1.63,
+    "damping": 0.44
+  },
+  "brakes": {
+    "maxG": 1.04,
+    "front": 0.69
+  },
+  "aero": {
+    "cdA": 0.66,
+    "clA": 0.08
+  },
+  "steering": {
+    "maxDeg": 35,
+    "ratio": 14.5
+  },
+  "camera": {
+    "cockpit": [-0.336, 1.27, -0.22],
+    "chaseDistance": 5.2,
+    "chaseHeight": 2.09
+  },
+  "rating": {
+    "accel": 3,
+    "topSpeed": 3,
+    "corner": 3,
+    "stability": 4,
+    "brake": 3
+  }
+}

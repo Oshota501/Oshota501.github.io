@@ -1,0 +1,149 @@
+{
+  "id": "yoitsugi-v",
+  "name": "ヨイツギ V",
+  "nameEn": "YOITSUGI V",
+  "maker": "宵路車輌",
+  "makerEn": "YOIJI",
+  "catch": "最終便は、峠越え。",
+  "description": "夜の配送を終えた5速の軽バン。短いホイールベースと低めのギアで、ヘアピンの出口からぐいっと前に出る。背の高い箱を揺らさず運ぶなら、ブレーキはひと足早く。",
+  "model": {
+    "body": "models/yoitsugi.glb",
+    "bodyLod": "models/yoitsugi-lod.glb",
+    "wheel": "models/wheel-post.glb",
+    "wheelLod": "models/wheel-post-lod.glb"
+  },
+  "colors": [
+    {
+      "id": "silver",
+      "name": "霜銀",
+      "base": "#bbc6cd",
+      "flip": "#667584",
+      "metallic": 0.78,
+      "rim": "#acb2b5"
+    },
+    {
+      "id": "blue",
+      "name": "夜便ブルー",
+      "base": "#204265",
+      "flip": "#0b172c",
+      "metallic": 0.42,
+      "roof": "#c9c8be",
+      "rim": "#ddd7c9"
+    },
+    {
+      "id": "orange",
+      "name": "夕荷オレンジ",
+      "base": "#d85a12",
+      "flip": "#81310e",
+      "metallic": 0.2,
+      "rim": "#242935"
+    },
+    {
+      "id": "white",
+      "name": "荷札ホワイト",
+      "base": "#e0ddd2",
+      "flip": "#9eaaac",
+      "metallic": 0.12
+    }
+  ],
+  "body": {
+    "length": 3.295,
+    "width": 1.395,
+    "height": 1.858,
+    "wheelbase": 1.9,
+    "trackFront": 1.184,
+    "trackRear": 1.184,
+    "frontOverhang": 0.6925,
+    "cgHeight": 0.57,
+    "mass": 830,
+    "frontWeight": 0.565,
+    "yawInertia": 0.27,
+    "lamps": {
+      "front": [0.46, 0.675, 1.65],
+      "rear": [0.45, 0.54, -1.63]
+    }
+  },
+  "engine": {
+    "torque": [
+      [800, 43],
+      [1500, 71],
+      [2000, 90],
+      [2500, 100],
+      [3000, 102],
+      [3500, 102],
+      [4000, 99],
+      [4500, 93],
+      [5000, 88],
+      [5500, 81],
+      [6000, 74.5],
+      [6500, 68],
+      [7000, 59],
+      [7500, 45],
+      [8000, 25],
+      [8400, 0]
+    ],
+    "idle": 950,
+    "redline": 7400,
+    "limiter": 7700,
+    "inertia": 0.046,
+    "braking": 24,
+    "turboLag": 0.24,
+    "cylinders": 3,
+    "powerPs": 64,
+    "torqueKgm": 10.4,
+    "displacement": 659
+  },
+  "transmission": {
+    "gears": [
+      3.65,
+      2.16,
+      1.51,
+      1.12,
+      0.86
+    ],
+    "final": 5.125,
+    "reverse": 3.3,
+    "shiftTime": 0.2,
+    "efficiency": 0.92
+  },
+  "drive": "FF",
+  "lsd": 0.3,
+  "tires": {
+    "radius": 0.273,
+    "width": 0.16,
+    "label": "155/65R14",
+    "mu": 1.06,
+    "stiffness": 12
+  },
+  "suspension": {
+    "rollFront": 0.54,
+    "rollDeg": 4.4,
+    "pitchDeg": 2.9,
+    "freq": 1.8,
+    "damping": 0.46
+  },
+  "brakes": {
+    "maxG": 1.05,
+    "front": 0.68
+  },
+  "aero": {
+    "cdA": 0.69,
+    "clA": 0.02
+  },
+  "steering": {
+    "maxDeg": 35,
+    "ratio": 14.5
+  },
+  "camera": {
+    "cockpit": [-0.321, 1.375, 0.64],
+    "chaseDistance": 5.3,
+    "chaseHeight": 2.2
+  },
+  "rating": {
+    "accel": 4,
+    "topSpeed": 2,
+    "corner": 4,
+    "stability": 2,
+    "brake": 4
+  }
+}
