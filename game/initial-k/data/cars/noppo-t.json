@@ -62,14 +62,14 @@
     "wheelbase": 2.52,
     "trackFront": 1.295,
     "trackRear": 1.295,
-    "frontOverhang": 0.54,
+    "frontOverhang": 0.505,
     "cgHeight": 0.56,
     "mass": 880,
     "frontWeight": 0.59,
     "yawInertia": 0.219,
     "lamps": {
-      "front": [0.48, 0.79, 1.84],
-      "rear": [0.66, 1.22, -1.64]
+      "front": [0.545, 0.79, 1.74],
+      "rear": [0.64, 1.2, -1.6]
     }
   },
   "engine": {
@@ -142,7 +142,7 @@
     "ratio": 14.5
   },
   "camera": {
-    "cockpit": [-0.336, 1.27, -0.22],
+    "cockpit": [-0.336, 1.25, -0.22],
     "chaseDistance": 5.2,
     "chaseHeight": 2.09
   },
