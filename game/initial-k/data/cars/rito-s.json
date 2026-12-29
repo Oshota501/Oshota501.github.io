@@ -1,0 +1,43 @@
+{
+  "id": "rito-s",
+  "name": "リト S",
+  "nameEn": "RITO S",
+  "maker": "瀬凪工業",
+  "makerEn": "SENAGI",
+  "catch": "軽さは、正義。",
+  "description": "余計なものを削ぎ落とした3ドアの軽量ハッチバック。立ち上がりの一歩目が鋭く、狭い都心環状で輝く。車高があるぶん、切り返しでは丁寧な荷重移動が要る。",
+  "model": {
+    "body": "models/rito.glb",
+    "bodyLod": "models/rito-lod.glb",
+    "wheel": "models/wheel-six.glb",
+    "wheelLod": "models/wheel-six-lod.glb"
+  },
+  "colors": [
+    { "id": "red", "name": "朱鷺レッド", "base": "#a00d14", "flip": "#5e060c", "metallic": 0.35 },
+    { "id": "white", "name": "月白ホワイト", "base": "#d8dde2", "flip": "#aebccc", "metallic": 0.18, "roof": "#0b0c0e", "accent": "#b01216" },
+    { "id": "blue", "name": "深夜ブルー", "base": "#0c2f7e", "flip": "#1b1450", "metallic": 0.75, "rim": "#c9a45a" },
+    { "id": "yellow", "name": "蛍イエロー", "base": "#d6b400", "flip": "#9a7a00", "metallic": 0.12, "rim": "#1c1d20" },
+    { "id": "green", "name": "抹茶グリーン", "base": "#3f5a34", "flip": "#26351f", "metallic": 0.3, "roof": "#d9d6c8", "rim": "#d9d6c8" },
+    { "id": "black", "name": "墨ブラック", "base": "#0a0b0d", "flip": "#1a1c26", "metallic": 0.6, "rim": "#b9bcc0" }
+  ],
+  "body": {
+    "length": 3.395, "width": 1.475, "height": 1.44,
+    "wheelbase": 2.42, "trackFront": 1.288, "trackRear": 1.284, "frontOverhang": 0.6,
+    "cgHeight": 0.51, "mass": 748, "frontWeight": 0.615, "yawInertia": 0.205
+  },
+  "engine": {
+    "torque": [[800, 40], [1500, 66], [2000, 84], [2500, 97], [3000, 103], [3500, 103], [4000, 100], [4500, 94.5], [5000, 88.5], [5500, 81.6], [6000, 74.9], [6500, 68], [7000, 60], [7500, 51], [8000, 38], [8600, 0]],
+    "idle": 950, "redline": 7600, "limiter": 7900, "inertia": 0.046, "braking": 24, "turboLag": 0.34,
+    "cylinders": 3, "powerPs": 64, "torqueKgm": 10.5, "displacement": 658
+  },
+  "transmission": { "gears": [3.545, 2.105, 1.48, 1.107, 0.866], "final": 4.85, "reverse": 3.3, "shiftTime": 0.2, "efficiency": 0.92 },
+  "drive": "FF",
+  "lsd": 0.3,
+  "tires": { "radius": 0.281, "width": 0.165, "label": "165/55R15", "mu": 1.06, "stiffness": 11.8 },
+  "suspension": { "rollFront": 0.5, "rollDeg": 3.6, "pitchDeg": 2.3, "freq": 1.95, "damping": 0.4 },
+  "brakes": { "maxG": 1.05, "front": 0.68 },
+  "aero": { "cdA": 0.62, "clA": 0.05 },
+  "steering": { "maxDeg": 35, "ratio": 14.5 },
+  "camera": { "cockpit": [-0.335, 1.13, -0.12], "chaseDistance": 4.7, "chaseHeight": 1.72 },
+  "rating": { "accel": 5, "topSpeed": 3, "corner": 4, "stability": 3, "brake": 4 }
+}

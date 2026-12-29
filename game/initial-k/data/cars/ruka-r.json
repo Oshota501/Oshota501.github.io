@@ -1,0 +1,43 @@
+{
+  "id": "ruka-r",
+  "name": "ルカ R",
+  "nameEn": "RUKA R",
+  "maker": "暁野自動車",
+  "makerEn": "AKENO",
+  "catch": "夜明けまで、低く。",
+  "description": "地面に吸いつくように低い2シータークーペ。重心の低さと空力で、連続する切り返しも超高速域も姿勢が乱れない。車重があるぶん、低速からの立ち上がりは我慢の走りになる。",
+  "model": {
+    "body": "models/ruka.glb",
+    "bodyLod": "models/ruka-lod.glb",
+    "wheel": "models/wheel-split.glb",
+    "wheelLod": "models/wheel-split-lod.glb"
+  },
+  "colors": [
+    { "id": "orange", "name": "夜明けオレンジ", "base": "#b8400a", "flip": "#7a1408", "metallic": 0.7 },
+    { "id": "silver", "name": "月影シルバー", "base": "#8b939a", "flip": "#3d444c", "metallic": 0.95, "accent": "#b01216" },
+    { "id": "navy", "name": "群青パール", "base": "#0a2468", "flip": "#2a0f4e", "metallic": 0.85 },
+    { "id": "gold", "name": "山吹ゴールド", "base": "#c98a00", "flip": "#7a4a00", "metallic": 0.6, "roof": "#0a0a0c", "rim": "#1c1d20" },
+    { "id": "white", "name": "白夜パール", "base": "#dcdfe2", "flip": "#b8a9c9", "metallic": 0.35, "roof": "#0a0a0c" },
+    { "id": "black", "name": "漆黒", "base": "#070809", "flip": "#24101a", "metallic": 0.5, "rim": "#a87f3c" }
+  ],
+  "body": {
+    "length": 3.395, "width": 1.475, "height": 1.24,
+    "wheelbase": 2.285, "trackFront": 1.282, "trackRear": 1.29, "frontOverhang": 0.655,
+    "cgHeight": 0.42, "mass": 832, "frontWeight": 0.6, "yawInertia": 0.2
+  },
+  "engine": {
+    "torque": [[800, 38], [1500, 62], [2000, 80], [2500, 94], [3000, 102], [3500, 104], [4000, 102], [4500, 97], [5000, 89.5], [5500, 81.6], [6000, 74.9], [6500, 68.5], [7000, 61.5], [7500, 53], [8000, 41], [8800, 0]],
+    "idle": 950, "redline": 7800, "limiter": 8100, "inertia": 0.048, "braking": 24, "turboLag": 0.38,
+    "cylinders": 3, "powerPs": 64, "torqueKgm": 10.6, "displacement": 658
+  },
+  "transmission": { "gears": [3.545, 2.125, 1.5, 1.115, 0.854], "final": 5.05, "reverse": 3.3, "shiftTime": 0.21, "efficiency": 0.92 },
+  "drive": "FF",
+  "lsd": 0.35,
+  "tires": { "radius": 0.2855, "width": 0.165, "label": "165/50R16", "mu": 1.1, "stiffness": 12.6 },
+  "suspension": { "rollFront": 0.49, "rollDeg": 2.4, "pitchDeg": 1.7, "freq": 2.2, "damping": 0.45 },
+  "brakes": { "maxG": 1.08, "front": 0.66 },
+  "aero": { "cdA": 0.545, "clA": 0.09 },
+  "steering": { "maxDeg": 34, "ratio": 13.8 },
+  "camera": { "cockpit": [-0.335, 0.99, -0.19], "chaseDistance": 4.6, "chaseHeight": 1.55 },
+  "rating": { "accel": 3, "topSpeed": 5, "corner": 4, "stability": 5, "brake": 4 }
+}
