@@ -39,5 +39,6 @@
   "aero": { "cdA": 0.545, "clA": 0.09 },
   "steering": { "maxDeg": 34, "ratio": 13.8 },
   "camera": { "cockpit": [-0.335, 0.99, -0.19], "chaseDistance": 4.6, "chaseHeight": 1.55 },
+  "cockpit": { "face": "white" },
   "rating": { "accel": 3, "topSpeed": 5, "corner": 4, "stability": 5, "brake": 4 }
 }
